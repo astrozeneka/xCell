@@ -1,0 +1,474 @@
+/*
+ * csv-upload-dialog-v2-1.css
+ *
+ * Platform styling for CsvUploadDialogV2_1.
+ *
+ * macOS  — Aqua / Human Interface Guidelines (Tauri WKWebView, -apple-system fonts)
+ * Windows — [placeholder: Fluent Design / Mica / WinUI 3]
+ * Vibrancy — [placeholder: macOS backdrop-filter / NSVisualEffectView]
+ *
+ * Theme is applied via a JS-detected class on the root element:
+ *   .xcell-csv-dialog-root.theme--light
+ *   .xcell-csv-dialog-root.theme--dark
+ */
+
+/* =============================================================================
+   macOS — Light theme tokens
+   Reference: NSColor system colors, Aqua HIG, SF Pro, 8pt grid
+   ============================================================================= */
+.xcell-csv-dialog-root.theme--light {
+  /* Overlay */
+  --color-overlay: rgba(0, 0, 0, 0.32);
+
+  /* Surfaces */
+  --color-bg-dialog:        #f5f5f5;          /* windowBackgroundColor */
+  --color-bg-input:         rgba(255, 255, 255, 0.85); /* controlBackgroundColor */
+  --color-bg-input-hover:   rgba(255, 255, 255, 1);
+  --color-bg-section:       rgba(0, 0, 0, 0.03);
+
+  /* Accent (system blue) */
+  --color-accent:           #007AFF;
+  --color-accent-hover:     #0066D6;
+  --color-accent-disabled:  rgba(0, 122, 255, 0.28);
+
+  /* Typography */
+  --color-text-primary:     rgba(0, 0, 0, 0.85);   /* labelColor */
+  --color-text-secondary:   rgba(60, 60, 67, 0.55); /* secondaryLabelColor */
+  --color-text-placeholder: rgba(60, 60, 67, 0.38); /* tertiaryLabelColor */
+  --color-text-on-accent:   #ffffff;
+  --color-text-on-accent-disabled: rgba(255, 255, 255, 0.45);
+
+  /* Borders & separators */
+  --color-border-input:     rgba(0, 0, 0, 0.16);
+  --color-border-focus:     #007AFF;
+  --color-separator:        rgba(0, 0, 0, 0.07);
+
+  /* Icons */
+  --color-icon:             rgba(60, 60, 67, 0.45);
+  --color-icon-accent:      #007AFF;
+
+  /* Shadows */
+  --shadow-dialog:
+    0 0 0 0.5px rgba(0, 0, 0, 0.10),
+    0 2px 6px  rgba(0, 0, 0, 0.08),
+    0 8px 24px rgba(0, 0, 0, 0.12),
+    0 20px 48px rgba(0, 0, 0, 0.10);
+  --shadow-input:       inset 0 0 0 1px rgba(0, 0, 0, 0.16);
+  --shadow-input-focus: 0 0 0 3px rgba(0, 122, 255, 0.22),
+                        inset 0 0 0 1px #007AFF;
+  --shadow-btn:         0 1px 2px rgba(0, 0, 0, 0.18),
+                        inset 0 0.5px 0 rgba(255, 255, 255, 0.45);
+
+  /* -------------------------------------------------------------------------
+     GLASSMORPHISM PLACEHOLDER — macOS vibrancy (light)
+     When ready, replace --color-bg-dialog with the value below and
+     uncomment backdrop-filter on .xcell-csv-dialog__panel.
+     -------------------------------------------------------------------------
+     --color-bg-dialog: rgba(240, 240, 240, 0.68);
+     --color-bg-dialog-vibrancy-type: "HUDWindow" or "UnderWindowBackground"
+     backdrop-filter: blur(24px) saturate(180%) brightness(1.04);
+     -webkit-backdrop-filter: blur(24px) saturate(180%) brightness(1.04);
+     ------------------------------------------------------------------------- */
+}
+
+/* =============================================================================
+   macOS — Dark theme tokens
+   Reference: NSColor dark system colors, Aqua HIG dark variants
+   ============================================================================= */
+.xcell-csv-dialog-root.theme--dark {
+  /* Overlay */
+  --color-overlay: rgba(0, 0, 0, 0.52);
+
+  /* Surfaces */
+  --color-bg-dialog:        #2a2a2c;           /* windowBackgroundColor (dark) */
+  --color-bg-input:         rgba(58, 58, 60, 1);  /* controlBackgroundColor (dark) */
+  --color-bg-input-hover:   rgba(68, 68, 72, 1);
+  --color-bg-section:       rgba(255, 255, 255, 0.03);
+
+  /* Accent (system blue, dark variant) */
+  --color-accent:           #0A84FF;
+  --color-accent-hover:     #409CFF;
+  --color-accent-disabled:  rgba(10, 132, 255, 0.28);
+
+  /* Typography */
+  --color-text-primary:     rgba(255, 255, 255, 0.88);  /* labelColor (dark) */
+  --color-text-secondary:   rgba(235, 235, 245, 0.55);  /* secondaryLabelColor (dark) */
+  --color-text-placeholder: rgba(235, 235, 245, 0.30);  /* tertiaryLabelColor (dark) */
+  --color-text-on-accent:   #ffffff;
+  --color-text-on-accent-disabled: rgba(255, 255, 255, 0.30);
+
+  /* Borders & separators */
+  --color-border-input:     rgba(255, 255, 255, 0.12);
+  --color-border-focus:     #0A84FF;
+  --color-separator:        rgba(255, 255, 255, 0.06);
+
+  /* Icons */
+  --color-icon:             rgba(235, 235, 245, 0.38);
+  --color-icon-accent:      #0A84FF;
+
+  /* Shadows */
+  --shadow-dialog:
+    0 0 0 0.5px rgba(0, 0, 0, 0.50),
+    0 2px 6px  rgba(0, 0, 0, 0.40),
+    0 8px 24px rgba(0, 0, 0, 0.50),
+    0 20px 48px rgba(0, 0, 0, 0.60);
+  --shadow-input:       inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  --shadow-input-focus: 0 0 0 3px rgba(10, 132, 255, 0.28),
+                        inset 0 0 0 1px #0A84FF;
+  --shadow-btn:         0 1px 2px rgba(0, 0, 0, 0.45),
+                        inset 0 0.5px 0 rgba(255, 255, 255, 0.12);
+
+  /* -------------------------------------------------------------------------
+     GLASSMORPHISM PLACEHOLDER — macOS vibrancy (dark)
+     When ready, replace --color-bg-dialog with the value below and
+     uncomment backdrop-filter on .xcell-csv-dialog__panel.
+     -------------------------------------------------------------------------
+     --color-bg-dialog: rgba(26, 26, 28, 0.68);
+     --color-bg-dialog-vibrancy-type: "HUDWindow" or "UnderWindowBackground"
+     backdrop-filter: blur(24px) saturate(180%) brightness(0.96);
+     -webkit-backdrop-filter: blur(24px) saturate(180%) brightness(0.96);
+     ------------------------------------------------------------------------- */
+}
+
+/* =============================================================================
+   WINDOWS PLACEHOLDER
+   Reference: Fluent Design System, WinUI 3, Mica / Acrylic materials
+   =============================================================================
+   .xcell-csv-dialog-root.platform--windows.theme--light { }
+   .xcell-csv-dialog-root.platform--windows.theme--dark  { }
+
+   Key differences from macOS to implement:
+   - Font: "Segoe UI Variable", "Segoe UI", system-ui
+   - Border-radius: 8px (WinUI 3 control rounding)
+   - Shadows: softer, lower elevation than macOS
+   - Accent: system accent color (CSS env var or Tauri API)
+   - Mica: backdrop-filter + layered tints per WinUI Mica spec
+   ============================================================================= */
+
+/* =============================================================================
+   Root element — backdrop overlay + font baseline
+   ============================================================================= */
+.xcell-csv-dialog-root {
+  /* Layout: fills viewport, centers the panel */
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  background: var(--color-overlay);
+
+  /* macOS system font stack */
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text",
+               "Helvetica Neue", Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.46154; /* 19px / 13px — macOS body line-height */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* =============================================================================
+   Dialog panel
+   ============================================================================= */
+.xcell-csv-dialog__panel {
+  background: var(--color-bg-dialog);
+  color: var(--color-text-primary);
+  width: 460px;
+  max-height: 90vh;
+  border-radius: 12px;      /* macOS modal dialog corner radius */
+  box-shadow: var(--shadow-dialog);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+
+  /* GLASSMORPHISM PLACEHOLDER
+     Uncomment once vibrancy is enabled (see theme token comments above):
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  */
+}
+
+/* =============================================================================
+   Header
+   ============================================================================= */
+.xcell-csv-dialog__header {
+  padding: 20px 20px 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border-bottom: 1px solid var(--color-separator);
+  flex-shrink: 0;
+}
+
+.xcell-csv-dialog__header-icon {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  color: var(--color-icon-accent);
+  margin-top: 1px;
+}
+
+.xcell-csv-dialog__header-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.xcell-csv-dialog__title {
+  margin: 0 0 3px;
+  font-size: 15px;
+  font-weight: 510;        /* macOS semibold equivalent */
+  letter-spacing: -0.012em;
+  color: var(--color-text-primary);
+  line-height: 1.33;
+}
+
+.xcell-csv-dialog__subtitle {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+/* =============================================================================
+   Content area
+   ============================================================================= */
+.xcell-csv-dialog__content {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+}
+
+/* =============================================================================
+   Generic field (label + control)
+   ============================================================================= */
+.xcell-csv-dialog__field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.xcell-csv-dialog__label {
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.055em;
+  color: var(--color-text-secondary);
+  user-select: none;
+  line-height: 1.27;
+}
+
+/* =============================================================================
+   File picker zone
+   Replaces the raw <input type="file"> with a styled custom zone
+   ============================================================================= */
+.xcell-csv-dialog__file-zone {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 32px;
+  padding: 0 12px;
+  background: var(--color-bg-input);
+  border-radius: 8px;
+  box-shadow: var(--shadow-input);
+  cursor: pointer;
+  transition: background 0.12s ease, box-shadow 0.12s ease;
+  user-select: none;
+}
+
+.xcell-csv-dialog__file-zone:hover {
+  background: var(--color-bg-input-hover);
+}
+
+.xcell-csv-dialog__file-zone:focus-within {
+  box-shadow: var(--shadow-input-focus);
+  outline: none;
+}
+
+.xcell-csv-dialog__file-icon {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--color-icon-accent);
+  display: flex;
+  align-items: center;
+}
+
+.xcell-csv-dialog__file-hint {
+  flex: 1;
+  font-size: 13px;
+  color: var(--color-text-placeholder);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.xcell-csv-dialog__file-hint--has-file {
+  color: var(--color-text-primary);
+}
+
+.xcell-csv-dialog__file-badge {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-icon-accent);
+  letter-spacing: 0.01em;
+}
+
+/* =============================================================================
+   Column mapping section
+   ============================================================================= */
+.xcell-csv-dialog__section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.xcell-csv-dialog__section-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.xcell-csv-dialog__section-icon {
+  flex-shrink: 0;
+  width: 13px;
+  height: 13px;
+  color: var(--color-icon);
+  display: flex;
+  align-items: center;
+}
+
+.xcell-csv-dialog__section-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.055em;
+  color: var(--color-text-secondary);
+  user-select: none;
+}
+
+.xcell-csv-dialog__column-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 12px;
+}
+
+/* =============================================================================
+   Select control
+   ============================================================================= */
+.xcell-csv-dialog__select-wrapper {
+  position: relative;
+}
+
+.xcell-csv-dialog__select {
+  width: 100%;
+  height: 26px;
+  padding: 0 26px 0 9px;
+  background: var(--color-bg-input);
+  color: var(--color-text-primary);
+  font-family: inherit;
+  font-size: 12px;
+  border: none;
+  border-radius: 6px;
+  box-shadow: var(--shadow-input);
+  outline: none;
+
+  /* Remove native OS chrome, expose fully to CSS */
+  appearance: none;
+  -webkit-appearance: none;
+
+  cursor: pointer;
+  transition: background 0.12s ease, box-shadow 0.12s ease;
+  text-overflow: ellipsis;
+}
+
+.xcell-csv-dialog__select:hover {
+  background: var(--color-bg-input-hover);
+}
+
+.xcell-csv-dialog__select:focus {
+  box-shadow: var(--shadow-input-focus);
+}
+
+/* CSS-only chevron — mimics macOS popup button arrow */
+.xcell-csv-dialog__select-wrapper::after {
+  content: "";
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-left: 3.5px solid transparent;
+  border-right: 3.5px solid transparent;
+  border-top: 4.5px solid var(--color-icon);
+  pointer-events: none;
+  transition: border-top-color 0.12s ease;
+}
+
+.xcell-csv-dialog__select:focus + .xcell-csv-dialog__select-wrapper::after,
+.xcell-csv-dialog__select-wrapper:has(.xcell-csv-dialog__select:focus)::after {
+  border-top-color: var(--color-border-focus);
+}
+
+/* Option elements — ensure readable background in WebKit */
+.xcell-csv-dialog__select option {
+  background: var(--color-bg-input);
+  color: var(--color-text-primary);
+}
+
+/* =============================================================================
+   Footer / Actions
+   macOS HIG: primary action button is bottom-right, uses system accent color
+   ============================================================================= */
+.xcell-csv-dialog__footer {
+  padding: 12px 20px 16px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  border-top: 1px solid var(--color-separator);
+  flex-shrink: 0;
+}
+
+.xcell-csv-dialog__btn-load {
+  height: 28px;
+  padding: 0 18px;
+  background: var(--color-accent);
+  color: var(--color-text-on-accent);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 510;
+  letter-spacing: -0.01em;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  outline: none;
+  box-shadow: var(--shadow-btn);
+  transition: background 0.10s ease, opacity 0.10s ease;
+}
+
+.xcell-csv-dialog__btn-load:not(:disabled):hover {
+  background: var(--color-accent-hover);
+}
+
+.xcell-csv-dialog__btn-load:not(:disabled):active {
+  opacity: 0.82;
+}
+
+.xcell-csv-dialog__btn-load:disabled {
+  background: var(--color-accent-disabled);
+  color: var(--color-text-on-accent-disabled);
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.xcell-csv-dialog__btn-load:focus-visible {
+  box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.35);
+}
+
+.theme--dark .xcell-csv-dialog__btn-load:focus-visible {
+  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.35);
+}
