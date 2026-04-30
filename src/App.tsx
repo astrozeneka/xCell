@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import reactLogo from "./assets/react.svg";
 import { invoke } from "@tauri-apps/api/core";
 import "./App.css";
+import CsvUploadDialogV2_1, { CellDataV2_1 } from "./components/csv-upload-dialog-v2-1";
+import { Transform } from "./utils";
 
 function App() {
   const [greetMsg, setGreetMsg] = useState("");
@@ -12,7 +14,40 @@ function App() {
     setGreetMsg(await invoke("greet", { name }));
   }
 
+
+
+  const lcRef = useRef<HTMLDivElement>(null);
+  const [lcSize, setLcSize] = useState({ w: 0, h: 0 });
+  const [lcTransform, setLcTransform] = useState<Transform>({ x: 0, y: 0, scale: 1 });
+  const [pointsData, setPointsData] = useState<CellDataV2_1[]>([]);
+  const [groupList, setGroupList] = useState<string[]>([]); // patient groups for subset selector
+
+
+  const [lcSubset, setLcSubset] = useState<string | null>(null);
+  const [pointsDataSubset, setPointsDataSubset] = useState<CellDataV2_1[]>([]);
+  const [selectionMask, setSelectionMask] = useState<Float32Array | null>(null);
+  const [lcDotSize, setLcDotSize] = useState(2);
+
+
+
+
+
+  const handleLoad = (data: CellDataV2_1[]) => {
+    console.log("Data", data);
+    setPointsData(data);
+    const patients = Array.from(new Set(data.map(d => d.SampleId)));
+    setGroupList(patients);
+    setLcSubset(patients[0]);
+  };
+
   return (
+    <div style={{ width: "100vw", height: "100vh", position: "absolute", left: 0, top: 0 }}>
+      {pointsData.length === 0 && <CsvUploadDialogV2_1 onLoad={handleLoad} />}
+
+    </div>
+  )
+
+  /*return (
     <main className="container">
       <h1>Welcome to Tauri + React</h1>
 
@@ -45,7 +80,7 @@ function App() {
       </form>
       <p>{greetMsg}</p>
     </main>
-  );
+  );*/
 }
 
 export default App;
