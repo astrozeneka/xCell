@@ -106,19 +106,39 @@ function App() {
   }, []);
 
   // Debugging only
-  /*useEffect(() => {
-      if (!selectionMask) return;
+  useEffect(() => {
+    if (!selectionMask) return;
 
-      const selectedPoints = pointsDataSubset.filter((_, i) => selectionMask[i] === 1);
-      const selectedIds = new Set(selectedPoints.map(p => p.id));
+    const selectedPoints = pointsDataSubset.filter((_, i) => selectionMask[i] === 1);
+    const selectedIds = new Set(selectedPoints.map(p => p.id));
 
-      const text = Array.from(selectedIds).join("\n");
+    const text = Array.from(selectedIds).join("\n");
 
-      navigator.clipboard.writeText(text)
-          .then(() => console.log("Copied to clipboard"))
-          .catch(err => console.error("Copy failed:", err));
+    navigator.clipboard.writeText(text)
+      .then(() => console.log("Copied to clipboard"))
+      .catch(err => console.error("Copy failed:", err));
 
-  }, [pointsDataSubset, selectionMask]);*/
+  }, [pointsDataSubset, selectionMask]);
+
+  /** Load dummy data for testing (debugging only) */
+  useEffect(() => {
+    fetch("/cosmx-staining-cluster-head.csv")
+      .then(r => r.text())
+      .then(text => {
+        const lines = text.split(/\r?\n/);
+        const headers = lines[0].split(",").map(h => h.replace(/"/g, ""));
+        const [xIdx, yIdx, u1Idx, u2Idx, u3Idx, cIdx, sIdx, idIdx] = ["x", "y", "MeanPanCK", "MeanCD68", "MeanCD45", "PanCK_cluster", "sample_id", "cell_id"].map(n => headers.indexOf(n));
+        const clusterMap = new Map<string, number>();
+        const clusterOrder: string[] = [];
+        const data = lines.slice(1).filter(Boolean).map((line, i) => {
+          const cols = line.split(",").map(c => c.replace(/"/g, ""));
+          const cluster = cols[cIdx];
+          if (!clusterMap.has(cluster)) { clusterMap.set(cluster, clusterOrder.length); clusterOrder.push(cluster); }
+          return { id: idIdx >= 0 ? cols[idIdx] : String(i), x: +cols[xIdx], y: +cols[yIdx], umap_1: +cols[u1Idx], umap_2: +cols[u2Idx], umap_3: +cols[u3Idx], cluster, clusterIdx: clusterMap.get(cluster)!, SampleId: cols[sIdx] };
+        });
+        handleLoad(data);
+      });
+  }, []);
 
   return (
     <div style={{ width: "100vw", height: "100vh", position: "absolute", left: 0, top: 0, background: "rgb(28,28,28)" }}>
