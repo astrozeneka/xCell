@@ -1,9 +1,31 @@
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import reactLogo from "./assets/react.svg";
 import { invoke } from "@tauri-apps/api/core";
 import "./App.css";
 import CsvUploadDialogV2_1, { CellDataV2_1 } from "./components/csv-upload-dialog-v2-1";
-import { Transform } from "./utils";
+import { ColorEncoder, Transform } from "./utils";
+import HorizontalSplit from "./components/horizontal-split";
+import ClusterSelectorV2_1 from "./components/cluster-selector-v2-1";
+import { ScatterCanvas } from "./components/scatter-canvas";
+import { mat4mul, perspectiveMat, viewMat } from "./maths";
+
+const colorEncoder: ColorEncoder<CellDataV2_1> = {
+  attributes: [{ name: "a_cluster", size: 1, feed: d => d.clusterIdx }],
+  uniforms: [],
+  colorGlsl: `
+        if (a_polygon == 0.0) return vec4(0.35, 0.35, 0.35, 1.0);
+        return vec4(hue2rgb(a_cluster / 15.0), 1.0);
+    `,
+};
+
+const byClusterAndSelectionColorEncoder: ColorEncoder<CellDataV2_1> = {
+  attributes: [{ name: "a_cluster", size: 1, feed: d => d.clusterIdx }],
+  uniforms: [],
+  colorGlsl: `
+        if (a_polygon == 0.0) return vec4(0.35, 0.35, 0.35, 1.0);
+        return vec4(hue2rgb(a_cluster / 15.0), 1.0);
+    `,
+};
 
 function App() {
   const [greetMsg, setGreetMsg] = useState("");
@@ -29,8 +51,28 @@ function App() {
   const [lcDotSize, setLcDotSize] = useState(2);
 
 
+  const rcRef = useRef<HTMLDivElement>(null);
+  const [rcSize, setRcSize] = useState({ w: 0, h: 0 });
+  const [rcMatrix, setRcMatrix] = useState(() => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]));
 
+  const rcAspect = rcSize.w > 0 ? rcSize.w / rcSize.h : 1;
+  const rcFullMatrix = mat4mul(perspectiveMat(60 * Math.PI / 180, rcAspect, 0.1, 100.0), mat4mul(viewMat(3.0), rcMatrix));
 
+  // Mirror the normalization done inside Scatter3DV2 so OverlyingCanvasV3 works in the same space.
+  const rcNormalizedPoints = useMemo(() => {
+    let minX = Infinity, maxX = -Infinity;
+    let minY = Infinity, maxY = -Infinity;
+    let minZ = Infinity, maxZ = -Infinity;
+    for (const d of pointsDataSubset) {
+      if (d.umap_1 < minX) minX = d.umap_1; if (d.umap_1 > maxX) maxX = d.umap_1;
+      if (d.umap_2 < minY) minY = d.umap_2; if (d.umap_2 > maxY) maxY = d.umap_2;
+      const z = d.umap_3 ?? 0;
+      if (z < minZ) minZ = z; if (z > maxZ) maxZ = z;
+    }
+    const span = Math.max(maxX - minX, maxY - minY, maxZ - minZ) / 1.6 || 1;
+    const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2, cz = (minZ + maxZ) / 2;
+    return pointsDataSubset.map(d => ({ x: (d.umap_1 - cx) / span, y: (d.umap_2 - cy) / span, z: ((d.umap_3 ?? 0) - cz) / span }));
+  }, [pointsDataSubset]);
 
   const handleLoad = (data: CellDataV2_1[]) => {
     console.log("Data", data);
@@ -40,9 +82,69 @@ function App() {
     setLcSubset(patients[0]);
   };
 
+  useEffect(() => {
+    if (lcSubset) setPointsDataSubset(pointsData.filter(d => d.SampleId === lcSubset));
+  }, [lcSubset, pointsData]);
+
+  useEffect(() => {
+    const el = lcRef.current!;
+    const ro = new ResizeObserver(() => setLcSize({ w: el.clientWidth, h: el.clientHeight }));
+    ro.observe(el);
+
+    const rEl = rcRef.current!;
+    const rRo = new ResizeObserver(() => setRcSize({ w: rEl.clientWidth, h: rEl.clientHeight }));
+    rRo.observe(rEl);
+    return () => {
+      ro.disconnect();
+      rRo.disconnect();
+    };
+  }, []);
+
+  // Debugging only
+  /*useEffect(() => {
+      if (!selectionMask) return;
+
+      const selectedPoints = pointsDataSubset.filter((_, i) => selectionMask[i] === 1);
+      const selectedIds = new Set(selectedPoints.map(p => p.id));
+
+      const text = Array.from(selectedIds).join("\n");
+
+      navigator.clipboard.writeText(text)
+          .then(() => console.log("Copied to clipboard"))
+          .catch(err => console.error("Copy failed:", err));
+
+  }, [pointsDataSubset, selectionMask]);*/
+
   return (
-    <div style={{ width: "100vw", height: "100vh", position: "absolute", left: 0, top: 0 }}>
+    <div style={{ width: "100vw", height: "100vh", position: "absolute", left: 0, top: 0, background: "rgb(28,28,28)" }}>
       {pointsData.length === 0 && <CsvUploadDialogV2_1 onLoad={handleLoad} />}
+      <HorizontalSplit>
+        <div ref={lcRef} style={{ height: "100%" }}>
+          <ClusterSelectorV2_1
+            data={pointsDataSubset}
+            colorEncoder={colorEncoder}
+            onMaskChange={setSelectionMask}
+          />
+          <ScatterCanvas
+            key={lcSubset}
+            data={pointsDataSubset}
+            xAccessor={d => d.x}
+            yAccessor={d => d.y}
+            colorEncoder={byClusterAndSelectionColorEncoder}
+            size={lcSize}
+            transform={lcTransform}
+            setTransform={setLcTransform}
+            onReady={() => { }}
+            polygonMask={selectionMask}
+            dotSize={lcDotSize}
+          />
+        </div>
+
+        <div ref={rcRef} style={{ height: "100%", background: "rgb(28,28,28)" }}>
+
+
+        </div>
+      </HorizontalSplit>
 
     </div>
   )
