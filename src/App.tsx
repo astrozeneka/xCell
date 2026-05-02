@@ -8,6 +8,11 @@ import HorizontalSplit from "./components/horizontal-split";
 import ClusterSelectorV2_1 from "./components/cluster-selector-v2-1";
 import { ScatterCanvas } from "./components/scatter-canvas";
 import { mat4mul, perspectiveMat, viewMat } from "./maths";
+import { OverlyingCanvasV2 } from "./components/overlying-canvas-v2";
+import SubsetSelectorV2_1 from "./components/subset-selector-v2.1";
+import DotSizeSelector from "./components/dot-size-selector";
+import { Scatter3DV2 } from "./components/scatter-3d-v2";
+import { OverlyingCanvasV3 } from "./components/overlying-canvas-v3";
 
 const colorEncoder: ColorEncoder<CellDataV2_1> = {
   attributes: [{ name: "a_cluster", size: 1, feed: d => d.clusterIdx }],
@@ -138,11 +143,50 @@ function App() {
             polygonMask={selectionMask}
             dotSize={lcDotSize}
           />
+          <OverlyingCanvasV2
+            size={lcSize}
+            mode="pan"
+            transform={lcTransform}
+            onTransform={setLcTransform}
+            onBrush={() => { }}
+          ></OverlyingCanvasV2>
+          <SubsetSelectorV2_1
+            subsets={groupList}
+            subset={lcSubset}
+            onSubsetChange={setLcSubset}
+          ></SubsetSelectorV2_1>
+          <DotSizeSelector dotSize={lcDotSize} onDotSizeChange={setLcDotSize} />
         </div>
 
         <div ref={rcRef} style={{ height: "100%", background: "rgb(28,28,28)" }}>
+          <Scatter3DV2
+            data={pointsDataSubset}
+            xAccessor={d => d.umap_1}
+            yAccessor={d => d.umap_2}
+            zAccessor={d => d.umap_3 ?? 0}
+            colorEncoder={byClusterAndSelectionColorEncoder}
+            polygonMask={selectionMask}
+            size={rcSize}
+            matrix={rcFullMatrix}
+            onReady={() => { }}
+          ></Scatter3DV2>
+          <OverlyingCanvasV3
+            size={rcSize}
+            matrix={rcFullMatrix}
+            modelMatrix={rcMatrix}
+            points={rcNormalizedPoints}
+            onBrush={indices => {
+              const mask = new Float32Array(pointsDataSubset.length);
+              indices.forEach(i => { mask[i] = 1.0; });
+              setSelectionMask(mask);
+            }}
+            onModelMatrixChange={m => setRcMatrix(m as Float32Array<ArrayBuffer>)}
+          />
 
-
+          <div style={{ position: "absolute", bottom: 16, right: 16, display: "flex", gap: 4, zIndex: 10, color: 'white' }}>
+            <button onClick={() => setRcMatrix(m => mat4mul(new Float32Array([1.2, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 1]), m) as Float32Array<ArrayBuffer>)}>[+]</button>
+            <button onClick={() => setRcMatrix(m => mat4mul(new Float32Array([1 / 1.2, 0, 0, 0, 0, 1 / 1.2, 0, 0, 0, 0, 1 / 1.2, 0, 0, 0, 0, 1]), m) as Float32Array<ArrayBuffer>)}>[-]</button>
+          </div>
         </div>
       </HorizontalSplit>
 
