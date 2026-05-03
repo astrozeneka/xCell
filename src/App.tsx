@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import reactLogo from "./assets/react.svg";
-import { invoke } from "@tauri-apps/api/core";
+// import reactLogo from "./assets/react.svg";
+// import { invoke } from "@tauri-apps/api/core";
 import "./App.css";
 import CsvUploadDialogV2_1, { CellDataV2_1 } from "./components/csv-upload-dialog-v2-1";
 import { ColorEncoder, Transform } from "./utils";
@@ -33,13 +33,13 @@ const byClusterAndSelectionColorEncoder: ColorEncoder<CellDataV2_1> = {
 };
 
 function App() {
-  const [greetMsg, setGreetMsg] = useState("");
-  const [name, setName] = useState("");
+  /*const [greetMsg, setGreetMsg] = useState("");
+  const [name, setName] = useState("");*/
 
-  async function greet() {
+  /*async function greet() {
     // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
     setGreetMsg(await invoke("greet", { name }));
-  }
+  }*/
 
 
 

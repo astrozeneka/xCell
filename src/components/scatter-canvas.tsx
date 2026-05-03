@@ -101,7 +101,7 @@ type GlState = {
     polygonBuffer: WebGLBuffer;
 };
 
-export function ScatterCanvas<T>({ data, xAccessor, yAccessor, colorEncoder, transform, setTransform, size, polygonMask, polygonMap, dotSize = 2, onReady }: ScatterCanvasProps<T>) {
+export function ScatterCanvas<T>({ data, xAccessor, yAccessor, colorEncoder, transform, setTransform, size, polygonMask, /*polygonMap,*/ dotSize = 2, onReady }: ScatterCanvasProps<T>) {
     const canvasRef      = useRef<HTMLCanvasElement>(null);
     const glRef          = useRef<GlState | null>(null);
     const polyMaskRef    = useRef(polygonMask);

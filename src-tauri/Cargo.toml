@@ -1,8 +1,8 @@
 [package]
 name = "xcell"
 version = "0.1.0"
-description = "A Tauri App"
-authors = ["you"]
+description = "xCell is an interactive data visualization tool initially designed for spatially resolved single-cell datasets, but adaptable to almost any kind of data."
+authors = ["Ryan Rasoarahona"]
 edition = "2021"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
