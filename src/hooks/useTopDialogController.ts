@@ -93,6 +93,6 @@ export function useTopDialogController(): TopDialogController {
     items: _items,
     setLoading: (v) => { _loading = v; notify(); },
     setTitle:   (t) => { _title   = t; notify(); },
-    setItems:   (is) => { _items  = is; notify(); },
+    setItems:   (is) => { _items  = is; notify(); }
   };
 }

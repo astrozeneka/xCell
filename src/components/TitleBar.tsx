@@ -114,7 +114,7 @@ export default function TitleBar() {
                       key={item.id}
                       className="xcell-titlebar__menu-item"
                       disabled={item.disabled}
-                      onClick={() => { item.action(); setIsOpen(false); }}
+                      onClick={() => { item.action(); setIsOpen(false); inputRef.current!.value = item.label; }}
                     >
                       {item.label}
                       {item.subtitle && (

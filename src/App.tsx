@@ -20,6 +20,7 @@ import ZoomWidget from "./components/zoom-widget";
 import SyncSelectionWithClippboardWidget from "./components/sync-selection-with-clipboard";
 import { useTopDialogController } from "./hooks/useTopDialogController";
 import CanvasToolbar from "./components/canvas-toolbar";
+import DotSizeSelectorOsx from "./components/dot-size-selector-osx";
 
 const colorEncoder: ColorEncoder<CellDataV2_1> = {
   attributes: [{ name: "a_cluster", size: 1, feed: d => d.clusterIdx }],
@@ -69,6 +70,7 @@ function App() {
 
   const rcAspect = rcSize.w > 0 ? rcSize.w / rcSize.h : 1;
   const rcFullMatrix = mat4mul(perspectiveMat(60 * Math.PI / 180, rcAspect, 0.1, 100.0), mat4mul(viewMat(3.0), rcMatrix));
+  const [rcDotSize, setRcDotSize] = useState(4); // Useless for now
 
   // Mirror the normalization done inside Scatter3DV2 so OverlyingCanvasV3 works in the same space.
   const rcNormalizedPoints = useMemo(() => {
@@ -97,6 +99,11 @@ function App() {
 
     // Update the menu
     utdc.setTitle("Select");
+    utdc.setItems(patients.map(p => ({
+      id: p,
+      label: p,
+      action: () => setLcSubset(p),
+    })));
     }, 1000);
   };
 
@@ -160,11 +167,6 @@ function App() {
       {pointsData.length === 0 && <CsvUploadDialogV2_1 onLoad={handleLoad} />}
       <HorizontalSplit>
         <div ref={lcRef} style={{ height: "100%" }}>
-          <ClusterSelectorV2_1
-            data={pointsDataSubset}
-            colorEncoder={colorEncoder}
-            onMaskChange={setSelectionMask}
-          />
           <ScatterCanvas
             key={lcSubset}
             data={pointsDataSubset}
@@ -185,16 +187,16 @@ function App() {
             onTransform={setLcTransform}
             onBrush={() => { }}
           ></OverlyingCanvasV2>
-          <SubsetSelectorV2_1
+          {/*<SubsetSelectorV2_1
             subsets={groupList}
             subset={lcSubset}
             onSubsetChange={setLcSubset}
-          ></SubsetSelectorV2_1>
-          <DotSizeSelector dotSize={lcDotSize} onDotSizeChange={setLcDotSize} />
+          ></SubsetSelectorV2_1>*/}
+          <DotSizeSelectorOsx dotSize={lcDotSize} onDotSizeChange={setLcDotSize} />
           <CanvasToolbar
             onSyncToggle={() => { }}
-            onZoomIn={() => { }}
-            onZoomOut={() => { }}
+            onZoomIn={() => setLcTransform(t => ({ ...t, scale: t.scale * 1.2 }))}
+            onZoomOut={() => setLcTransform(t => ({ ...t, scale: t.scale / 1.2 }))}
             onResetZoom={() => { }}
             onPanToggle={() => { }}
           ></CanvasToolbar>
@@ -229,12 +231,27 @@ function App() {
             <button onClick={() => setRcMatrix(m => mat4mul(new Float32Array([1.2, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 1]), m) as Float32Array<ArrayBuffer>)}>[+]</button>
             <button onClick={() => setRcMatrix(m => mat4mul(new Float32Array([1 / 1.2, 0, 0, 0, 0, 1 / 1.2, 0, 0, 0, 0, 1 / 1.2, 0, 0, 0, 0, 1]), m) as Float32Array<ArrayBuffer>)}>[-]</button>
           </div>*/}
-          <SyncSelectionWithClippboardWidget></SyncSelectionWithClippboardWidget>
+          {/*<SyncSelectionWithClippboardWidget></SyncSelectionWithClippboardWidget>
           <ZoomWidget
             onZoomIn={() => setRcMatrix(m => mat4mul(new Float32Array([1.2, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 1]), m) as Float32Array<ArrayBuffer>)}
             onZoomOut={() => setRcMatrix(m => mat4mul(new Float32Array([1 / 1.2, 0, 0, 0, 0, 1 / 1.2, 0, 0, 0, 0, 1 / 1.2, 0, 0, 0, 0, 1]), m) as Float32Array<ArrayBuffer>)}
             onResetZoom={() => setRcMatrix(new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]) as Float32Array<ArrayBuffer>)}
+          />*/}
+
+
+          <ClusterSelectorV2_1
+            data={pointsDataSubset}
+            colorEncoder={colorEncoder}
+            onMaskChange={setSelectionMask}
           />
+          <DotSizeSelectorOsx dotSize={rcDotSize} onDotSizeChange={setRcDotSize} />
+          <CanvasToolbar
+            onSyncToggle={() => { }}
+            onPanToggle={() => { }}
+            onZoomIn={() => setRcMatrix(m => mat4mul(new Float32Array([1.2, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 1]), m) as Float32Array<ArrayBuffer>)}
+            onZoomOut={() => setRcMatrix(m => mat4mul(new Float32Array([1 / 1.2, 0, 0, 0, 0, 1 / 1.2, 0, 0, 0, 0, 1 / 1.2, 0, 0, 0, 0, 1]), m) as Float32Array<ArrayBuffer>)}
+            onResetZoom={() => setRcMatrix(new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]) as Float32Array<ArrayBuffer>)}
+          ></CanvasToolbar>
         </div>
       </HorizontalSplit>
       </div>

@@ -211,11 +211,11 @@ export default function CsvUploadDialogV2_1({ onLoad }: Props) {
                                 </span>
                             </div>
                             <div className="xcell-csv-dialog__column-grid">
-                                {colSelect(xCol, setXCol, "X Column")}
-                                {colSelect(yCol, setYCol, "Y Column")}
-                                {colSelect(umap1Col, setUmap1Col, "UMAP 1")}
-                                {colSelect(umap2Col, setUmap2Col, "UMAP 2")}
-                                {colSelect(umap3Col, setUmap3Col, "UMAP 3")}
+                                {colSelect(xCol, setXCol, "Left Viewer X")}
+                                {colSelect(yCol, setYCol, "Left Viewer Y")}
+                                {colSelect(umap1Col, setUmap1Col, "Right Viewer X (e.g. PCA 1)")}
+                                {colSelect(umap2Col, setUmap2Col, "Right Viewer Y (e.g. PCA 2)")}
+                                {colSelect(umap3Col, setUmap3Col, "Right Viewer Z (e.g. PCA 3)")}
                                 {colSelect(clusterCol, setClusterCol, "Cluster (optional)")}
                                 {colSelect(sampleIdCol, setSampleIdCol, "Sample ID (optional)")}
                                 {colSelect(idCol, setIdCol, "ID Column (optional)")}
