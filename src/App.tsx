@@ -84,7 +84,9 @@ function App() {
     setPointsData(data);
     const patients = Array.from(new Set(data.map(d => d.SampleId)));
     setGroupList(patients);
+    setTimeout(() => {
     setLcSubset(patients[0]);
+    }, 1000);
   };
 
   useEffect(() => {
@@ -121,7 +123,7 @@ function App() {
   }, [pointsDataSubset, selectionMask]);
 
   /** Load dummy data for testing (debugging only) */
-  useEffect(() => {
+  /*useEffect(() => {
     fetch("/cosmx-staining-cluster-head.csv")
       .then(r => r.text())
       .then(text => {
@@ -138,7 +140,7 @@ function App() {
         });
         handleLoad(data);
       });
-  }, []);
+  }, []);*/
 
   return (
     <div style={{ width: "100vw", height: "100vh", position: "absolute", left: 0, top: 0, background: "rgb(28,28,28)" }}>
