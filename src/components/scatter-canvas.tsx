@@ -19,7 +19,7 @@ interface ScatterCanvasProps<T> {
     onReady?: () => void;
 }
 
-function fitTransform<T>(data: T[], xAccessor: (d: T) => number, yAccessor: (d: T) => number, w: number, h: number): Transform {
+export function fitTransform<T>(data: T[], xAccessor: (d: T) => number, yAccessor: (d: T) => number, w: number, h: number): Transform {
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     for (const d of data) {
         const x = xAccessor(d), y = yAccessor(d);

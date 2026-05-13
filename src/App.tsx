@@ -9,15 +9,15 @@ import CsvUploadDialogV2_1, { CellDataV2_1 } from "./components/csv-upload-dialo
 import { ColorEncoder, Transform } from "./utils";
 import HorizontalSplit from "./components/horizontal-split";
 import ClusterSelectorV2_1 from "./components/cluster-selector-v2-1";
-import { ScatterCanvas } from "./components/scatter-canvas";
+import { ScatterCanvas, fitTransform } from "./components/scatter-canvas";
 import { mat4mul, perspectiveMat, viewMat } from "./maths";
 import { OverlyingCanvasV2 } from "./components/overlying-canvas-v2";
-import SubsetSelectorV2_1 from "./components/subset-selector-v2.1";
-import DotSizeSelector from "./components/dot-size-selector";
+// import SubsetSelectorV2_1 from "./components/subset-selector-v2.1";
+// import DotSizeSelector from "./components/dot-size-selector";
 import { Scatter3DV2 } from "./components/scatter-3d-v2";
 import { OverlyingCanvasV3 } from "./components/overlying-canvas-v3";
-import ZoomWidget from "./components/zoom-widget";
-import SyncSelectionWithClippboardWidget from "./components/sync-selection-with-clipboard";
+// import ZoomWidget from "./components/zoom-widget";
+// import SyncSelectionWithClippboardWidget from "./components/sync-selection-with-clipboard";
 import { useTopDialogController } from "./hooks/useTopDialogController";
 import CanvasToolbar from "./components/canvas-toolbar";
 import DotSizeSelectorOsx from "./components/dot-size-selector-osx";
@@ -55,7 +55,7 @@ function App() {
   const [lcSize, setLcSize] = useState({ w: 0, h: 0 });
   const [lcTransform, setLcTransform] = useState<Transform>({ x: 0, y: 0, scale: 1 });
   const [pointsData, setPointsData] = useState<CellDataV2_1[]>([]);
-  const [groupList, setGroupList] = useState<string[]>([]); // patient groups for subset selector
+  const [_, setGroupList] = useState<string[]>([]); // patient groups for subset selector
 
 
   const [lcSubset, setLcSubset] = useState<string | null>(null);
@@ -125,23 +125,22 @@ function App() {
     };
   }, []);
 
-  // Debugging only
-  useEffect(() => {
-    if (!selectionMask) return;
-
-    const selectedPoints = pointsDataSubset.filter((_, i) => selectionMask[i] === 1);
-    const selectedIds = new Set(selectedPoints.map(p => p.id));
-
-    const text = Array.from(selectedIds).join("\n");
-
-    navigator.clipboard.writeText(text)
-      .then(() => console.log("Copied to clipboard"))
-      .catch(err => console.error("Copy failed:", err));
-
-  }, [pointsDataSubset, selectionMask]);
+  // Clipboard copy — triggered by the toolbar button click, not automatically.
+  // (Previously auto-fired on selectionMask change, which caused NotAllowedError
+  //  because clipboard access requires a user gesture.)
+  //
+  // useEffect(() => {
+  //   if (!selectionMask) return;
+  //   const selectedPoints = pointsDataSubset.filter((_, i) => selectionMask[i] === 1);
+  //   const selectedIds = new Set(selectedPoints.map(p => p.id));
+  //   const text = Array.from(selectedIds).join("\n");
+  //   navigator.clipboard.writeText(text)
+  //     .then(() => console.log("Copied to clipboard"))
+  //     .catch(err => console.error("Copy failed:", err));
+  // }, [pointsDataSubset, selectionMask]);
 
   /** Load dummy data for testing (debugging only) */
-  useEffect(() => {
+  /*useEffect(() => {
     fetch("/cosmx-staining-cluster-head.csv")
       .then(r => r.text())
       .then(text => {
@@ -158,7 +157,7 @@ function App() {
         });
         handleLoad(data);
       });
-  }, []);
+  }, []);*/
 
   return (
     <div style={{ width: "100vw", height: "100vh", display: "flex", flexDirection: "column", position: "absolute", left: 0, top: 0 }}>
@@ -195,10 +194,18 @@ function App() {
           <DotSizeSelectorOsx dotSize={lcDotSize} onDotSizeChange={setLcDotSize} />
           <CanvasToolbar
             onSyncToggle={() => { }}
-            onZoomIn={() => setLcTransform(t => ({ ...t, scale: t.scale * 1.2 }))}
-            onZoomOut={() => setLcTransform(t => ({ ...t, scale: t.scale / 1.2 }))}
-            onResetZoom={() => { }}
+            onZoomIn={() => setLcTransform(t => {
+              const cx = lcSize.w / 2, cy = lcSize.h / 2, f = 1.2;
+              return { x: cx - (cx - t.x) * f, y: cy - (cy - t.y) * f, scale: t.scale * f };
+            })}
+            onZoomOut={() => setLcTransform(t => {
+              const cx = lcSize.w / 2, cy = lcSize.h / 2, f = 1 / 1.2;
+              return { x: cx - (cx - t.x) * f, y: cy - (cy - t.y) * f, scale: t.scale * f };
+            })}
+            onResetZoom={() => setLcTransform(fitTransform(pointsDataSubset, d => d.x, d => d.y, lcSize.w, lcSize.h))}
             onPanToggle={() => { }}
+            clipboardButtonDisplayed={false}
+            panButtonDisplayed={false}
           ></CanvasToolbar>
         </div>
 
@@ -251,6 +258,13 @@ function App() {
             onZoomIn={() => setRcMatrix(m => mat4mul(new Float32Array([1.2, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 1]), m) as Float32Array<ArrayBuffer>)}
             onZoomOut={() => setRcMatrix(m => mat4mul(new Float32Array([1 / 1.2, 0, 0, 0, 0, 1 / 1.2, 0, 0, 0, 0, 1 / 1.2, 0, 0, 0, 0, 1]), m) as Float32Array<ArrayBuffer>)}
             onResetZoom={() => setRcMatrix(new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]) as Float32Array<ArrayBuffer>)}
+            onClickboardButtonClicked={async () => {
+              if (!selectionMask) return;
+              const selectedPoints = pointsDataSubset.filter((_, i) => selectionMask[i] === 1);
+              const selectedIds = new Set(selectedPoints.map(p => p.id));
+              const text = Array.from(selectedIds).join("\n");
+              await navigator.clipboard.writeText(text);
+            }}
           ></CanvasToolbar>
         </div>
       </HorizontalSplit>
