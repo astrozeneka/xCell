@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 // import reactLogo from "./assets/react.svg";
 // import { invoke } from "@tauri-apps/api/core";
 import "./App.css";
+import TitleBar from "./components/TitleBar";
 import CsvUploadDialogV2_1, { CellDataV2_1 } from "./components/csv-upload-dialog-v2-1";
 import { ColorEncoder, Transform } from "./utils";
 import HorizontalSplit from "./components/horizontal-split";
@@ -123,7 +124,7 @@ function App() {
   }, [pointsDataSubset, selectionMask]);
 
   /** Load dummy data for testing (debugging only) */
-  /*useEffect(() => {
+  useEffect(() => {
     fetch("/cosmx-staining-cluster-head.csv")
       .then(r => r.text())
       .then(text => {
@@ -140,10 +141,12 @@ function App() {
         });
         handleLoad(data);
       });
-  }, []);*/
+  }, []);
 
   return (
-    <div style={{ width: "100vw", height: "100vh", position: "absolute", left: 0, top: 0, background: "rgb(28,28,28)" }}>
+    <div style={{ width: "100vw", height: "100vh", display: "flex", flexDirection: "column", position: "absolute", left: 0, top: 0 }}>
+      <TitleBar />
+      <div style={{ flex: 1, position: "relative", background: "rgb(28,28,28)", overflow: "hidden" }}>
       {pointsData.length === 0 && <CsvUploadDialogV2_1 onLoad={handleLoad} />}
       <HorizontalSplit>
         <div ref={lcRef} style={{ height: "100%" }}>
@@ -211,7 +214,7 @@ function App() {
           </div>
         </div>
       </HorizontalSplit>
-
+      </div>
     </div>
   )
 
