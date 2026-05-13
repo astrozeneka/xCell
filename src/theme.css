@@ -2,8 +2,8 @@
  * theme.css — Component-level color variables for xCell widget theming
  *
  * Imported once in App.tsx (after OSX.css).
- * Defines --xcell-widget-* tokens consumed by overlay widgets (ZoomWidget,
- * SyncClipboardWidget, and future canvas overlays).
+ * Defines tokens consumed by overlay widgets (ZoomWidget, SyncClipboardWidget,
+ * CanvasToolbar, and future canvas overlays).
  *
  * Light / dark switching:
  *   Add .theme--light to the root wrapper element. The light/dark mode
@@ -11,10 +11,12 @@
  *   automatically via the overrides below.
  *
  * Scope convention (matches OSX.css):
- *   --osx-*          → global base tokens  (OSX.css)
- *   --xcell-widget-* → shared widget surface tokens  (this file)
- *   --xcell-toggle-* → toggle-switch tokens           (this file)
- *   --<component>-*  → component-local tokens (stay in component CSS)
+ *   --osx-*           → global base tokens  (OSX.css)
+ *   --xcell-widget-*  → shared solid-surface widget tokens  (this file)
+ *   --xcell-toggle-*  → toggle-switch tokens                (this file)
+ *   --xcell-glass-*   → glassmorphism surface tokens        (this file)
+ *   --xcell-toolbar-* → canvas toolbar button state tokens  (this file)
+ *   --<component>-*   → component-local tokens (stay in component CSS)
  */
 
 /* =============================================================================
@@ -40,6 +42,25 @@
   --xcell-toggle-track-on:        var(--osx-color-accent);
   --xcell-toggle-thumb:           #ffffff;
   --xcell-toggle-label:           var(--osx-color-text-primary);
+
+  /* Glassmorphism surface — dark
+     Tinted dark glass for canvas toolbar.
+     backdrop-filter must be applied by the component (not assignable to a var). */
+  --xcell-glass-bg:               rgba(28, 28, 30, 0.62);
+  --xcell-glass-border:           rgba(255, 255, 255, 0.13);
+  --xcell-glass-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.55),
+    0 4px 16px  rgba(0, 0, 0, 0.40),
+    0 16px 40px rgba(0, 0, 0, 0.50);
+
+  /* Canvas toolbar — button state tokens (used on the glass surface) */
+  --xcell-toolbar-btn-color:        rgba(235, 235, 245, 0.45);  /* resting: dimmed */
+  --xcell-toolbar-btn-color-hover:  rgba(255, 255, 255, 0.88);  /* hover: near-full */
+  --xcell-toolbar-btn-bg-hover:     rgba(255, 255, 255, 0.09);
+  --xcell-toolbar-btn-bg-active:    rgba(255, 255, 255, 0.16);
+  --xcell-toolbar-btn-pressed-bg:   rgba(10, 132, 255, 0.22);   /* active-mode fill */
+  --xcell-toolbar-btn-pressed-color: var(--osx-color-accent);   /* active-mode icon */
+  --xcell-toolbar-separator:        rgba(255, 255, 255, 0.09);
 }
 
 /* =============================================================================
@@ -66,4 +87,21 @@
   --xcell-toggle-track-on:        #007AFF;                    /* accent, light */
   --xcell-toggle-thumb:           #ffffff;
   --xcell-toggle-label:           rgba(0, 0, 0, 0.85);        /* labelColor, light */
+
+  /* Glassmorphism surface — light */
+  --xcell-glass-bg:               rgba(255, 255, 255, 0.58);
+  --xcell-glass-border:           rgba(0, 0, 0, 0.10);
+  --xcell-glass-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.10),
+    0 4px 16px  rgba(0, 0, 0, 0.12),
+    0 16px 40px rgba(0, 0, 0, 0.08);
+
+  /* Canvas toolbar — button state tokens (light) */
+  --xcell-toolbar-btn-color:        rgba(60, 60, 67, 0.50);
+  --xcell-toolbar-btn-color-hover:  rgba(0, 0, 0, 0.85);
+  --xcell-toolbar-btn-bg-hover:     rgba(0, 0, 0, 0.06);
+  --xcell-toolbar-btn-bg-active:    rgba(0, 0, 0, 0.10);
+  --xcell-toolbar-btn-pressed-bg:   rgba(0, 122, 255, 0.14);
+  --xcell-toolbar-btn-pressed-color: #007AFF;
+  --xcell-toolbar-separator:        rgba(0, 0, 0, 0.08);
 }

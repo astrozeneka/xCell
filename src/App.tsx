@@ -19,6 +19,7 @@ import { OverlyingCanvasV3 } from "./components/overlying-canvas-v3";
 import ZoomWidget from "./components/zoom-widget";
 import SyncSelectionWithClippboardWidget from "./components/sync-selection-with-clipboard";
 import { useTopDialogController } from "./hooks/useTopDialogController";
+import CanvasToolbar from "./components/canvas-toolbar";
 
 const colorEncoder: ColorEncoder<CellDataV2_1> = {
   attributes: [{ name: "a_cluster", size: 1, feed: d => d.clusterIdx }],
@@ -190,6 +191,13 @@ function App() {
             onSubsetChange={setLcSubset}
           ></SubsetSelectorV2_1>
           <DotSizeSelector dotSize={lcDotSize} onDotSizeChange={setLcDotSize} />
+          <CanvasToolbar
+            onSyncToggle={() => { }}
+            onZoomIn={() => { }}
+            onZoomOut={() => { }}
+            onResetZoom={() => { }}
+            onPanToggle={() => { }}
+          ></CanvasToolbar>
         </div>
 
         <div ref={rcRef} style={{ height: "100%", background: "rgb(28,28,28)" }}>

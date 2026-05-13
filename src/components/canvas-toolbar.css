@@ -1,0 +1,105 @@
+/*
+ * canvas-toolbar.css
+ *
+ * Unified floating toolbar — clipboard sync, zoom, and pan in one pill.
+ * Anchored bottom-right. Glassmorphism surface.
+ *
+ * Depends on: OSX.css + theme.css (both imported via App.tsx)
+ *
+ * BEM:
+ *   .xcell-canvas-toolbar
+ *   .xcell-canvas-toolbar__btn
+ *   .xcell-canvas-toolbar__btn--pressed  (active toggle state)
+ *   .xcell-canvas-toolbar__separator
+ */
+
+/* =============================================================================
+   Pill container — glassmorphism surface
+   ============================================================================= */
+.xcell-canvas-toolbar {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  z-index: 10;
+
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+
+  /* Glassmorphism */
+  background: var(--xcell-glass-bg);
+  backdrop-filter: blur(20px) saturate(200%) brightness(0.94);
+  -webkit-backdrop-filter: blur(20px) saturate(200%) brightness(0.94);
+
+  border: 1px solid var(--xcell-glass-border);
+  border-radius: 9px;
+  box-shadow: var(--xcell-glass-shadow);
+
+  overflow: hidden; /* clip hover bg to rounded corners */
+}
+
+/* =============================================================================
+   Icon button — base state
+   ============================================================================= */
+.xcell-canvas-toolbar__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 100%;
+  padding: 0;
+  flex-shrink: 0;
+
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--xcell-toolbar-btn-color);
+  cursor: pointer;
+  transition: background 0.08s ease, color 0.08s ease;
+}
+
+.xcell-canvas-toolbar__btn:hover {
+  background: var(--xcell-toolbar-btn-bg-hover);
+  color: var(--xcell-toolbar-btn-color-hover);
+}
+
+.xcell-canvas-toolbar__btn:active {
+  background: var(--xcell-toolbar-btn-bg-active);
+}
+
+.xcell-canvas-toolbar__btn:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--osx-color-accent);
+}
+
+.xcell-canvas-toolbar__btn svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+/* =============================================================================
+   Pressed / active-mode state  (clipboard sync ON, pan mode ON)
+   Uses accent-tinted fill so the state reads clearly against the glass.
+   ============================================================================= */
+.xcell-canvas-toolbar__btn--pressed {
+  background: var(--xcell-toolbar-btn-pressed-bg);
+  color: var(--xcell-toolbar-btn-pressed-color);
+}
+
+.xcell-canvas-toolbar__btn--pressed:hover {
+  background: var(--xcell-toolbar-btn-pressed-bg);
+  color: var(--xcell-toolbar-btn-pressed-color);
+}
+
+/* =============================================================================
+   Hairline separator between button groups
+   ============================================================================= */
+.xcell-canvas-toolbar__separator {
+  width: 1px;
+  height: 16px;
+  background: var(--xcell-toolbar-separator);
+  flex-shrink: 0;
+  pointer-events: none;
+}
