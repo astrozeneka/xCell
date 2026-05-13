@@ -1,0 +1,287 @@
+/*
+ * TitleBar.css
+ *
+ * Styles for the xCell TitleBar component.
+ * Depends on: OSX.css (must be loaded first via App.tsx import)
+ *
+ * Layout overview:
+ *   [drag-left 80px] [center: search + menu] [drag-right flex]
+ *
+ * The 80px left clearance avoids the macOS traffic-light buttons.
+ * Only .xcell-titlebar__center and its children are interactive;
+ * everything else is data-tauri-drag-region.
+ */
+
+/* =============================================================================
+   Root bar
+   ============================================================================= */
+.xcell-titlebar {
+  height: 34px;
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  background: rgb(22, 22, 22);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  /* Sit above the canvas content so the menu can overflow downward */
+  position: relative;
+  z-index: 100;
+  user-select: none;
+}
+
+/* =============================================================================
+   Drag regions
+   ============================================================================= */
+.xcell-titlebar__drag-left {
+  width: 80px;       /* clears macOS traffic lights */
+  flex-shrink: 0;
+  height: 100%;
+}
+
+.xcell-titlebar__title-placeholder {
+  flex-grow: 0.8;
+  height: 100%;
+}
+
+
+.xcell-titlebar__drag-right {
+  flex: 1;
+  height: 100%;
+}
+
+/* =============================================================================
+   Center zone — search bar + dropdown
+   Not a drag region; receives pointer events normally.
+   ============================================================================= */
+.xcell-titlebar__center {
+  position: relative;   /* anchor for .xcell-titlebar__menu */
+  flex-shrink: 0;
+}
+
+/* =============================================================================
+   Search bar pill
+   ============================================================================= */
+.xcell-titlebar__searchbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 240px;
+  height: 22px;
+  padding: 0 8px;
+  background: var(--osx-color-bg-input);
+  border-radius: 6px;
+  box-shadow: var(--osx-shadow-input);
+  cursor: text;
+  transition: background 0.12s ease, box-shadow 0.12s ease;
+}
+
+.xcell-titlebar__searchbar:hover {
+  background: var(--osx-color-bg-input-hover);
+}
+
+/* Focus / open state */
+.xcell-titlebar__searchbar--open,
+.xcell-titlebar__searchbar:focus-within {
+  box-shadow: var(--osx-shadow-input-focus);
+  background: var(--osx-color-bg-input-hover);
+}
+
+/* Search (magnifier) icon */
+.xcell-titlebar__search-icon {
+  flex-shrink: 0;
+  width: 13px;
+  height: 13px;
+  color: var(--osx-color-icon);
+  display: block;
+}
+
+/* Text input — transparent, inherits pill bg */
+.xcell-titlebar__search-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 0;
+  margin: 0;
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--osx-color-text-primary);
+  caret-color: var(--osx-color-accent);
+}
+
+.xcell-titlebar__search-input::placeholder {
+  color: var(--osx-color-text-placeholder);
+}
+
+/* Chevron — rotates when open */
+.xcell-titlebar__chevron {
+  flex-shrink: 0;
+  width: 10px;
+  height: 6px;
+  color: var(--osx-color-icon);
+  display: block;
+  transition: transform 0.15s ease, color 0.12s ease;
+}
+
+.xcell-titlebar__chevron--open {
+  transform: rotate(180deg);
+  color: var(--osx-color-accent);
+}
+
+/* =============================================================================
+   Dropdown menu panel
+   Positioned below the search pill; styled as a modern macOS popover
+   (reference: Xcode navigator, VS Code for Mac command palette lite,
+    macOS Sonoma/Sequoia panel aesthetic).
+   ============================================================================= */
+.xcell-titlebar__menu {
+  position: absolute;
+  top: calc(100% + 6px);   /* 6px gap below the search pill */
+  left: 50%;
+  transform: translateX(-50%);
+
+  min-width: 260px;
+  max-height: 360px;
+  overflow-y: auto;
+
+  background: rgb(44, 44, 46);           /* NSColor.windowBackgroundColor dark+1 */
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 10px;                   /* macOS Monterey+ panel radius */
+  box-shadow: var(--osx-shadow-popover);
+
+  padding: 6px 0 8px;
+
+  /* Subtle entrance — fade + slight upward slide */
+  animation: xcell-menu-in 0.13s ease;
+}
+
+@keyframes xcell-menu-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+/* Scrollbar — macOS-style thin track */
+.xcell-titlebar__menu::-webkit-scrollbar {
+  width: 6px;
+}
+.xcell-titlebar__menu::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
+}
+
+/* =============================================================================
+   Menu — section title
+   ============================================================================= */
+.xcell-titlebar__menu-title {
+  padding: 6px 12px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.055em;
+  color: var(--osx-color-text-secondary);
+  user-select: none;
+}
+
+/* Separator line below the title */
+.xcell-titlebar__menu-title::after {
+  content: "";
+  display: block;
+  margin-top: 6px;
+  height: 1px;
+  background: var(--osx-color-separator);
+  margin-left: -12px;
+  margin-right: -12px;
+}
+
+/* =============================================================================
+   Menu — item list
+   ============================================================================= */
+.xcell-titlebar__menu-list {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 4px 0;   /* 4px horizontal margin creates the "inset hover" look */
+  gap: 1px;
+}
+
+.xcell-titlebar__menu-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  min-height: 30px;
+  padding: 5px 10px;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  color: var(--osx-color-text-primary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+  transition: background 0.08s ease;
+  box-shadow: none;
+}
+
+.xcell-titlebar__menu-item:hover:not(:disabled) {
+  background: var(--osx-color-accent);
+  color: #ffffff;
+}
+
+.xcell-titlebar__menu-item:hover:not(:disabled) .xcell-titlebar__menu-item-subtitle {
+  color: rgba(255, 255, 255, 0.70);
+}
+
+.xcell-titlebar__menu-item:active:not(:disabled) {
+  background: var(--osx-color-accent-hover);
+}
+
+.xcell-titlebar__menu-item:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Secondary line inside a menu item */
+.xcell-titlebar__menu-item-subtitle {
+  display: block;
+  font-size: 11px;
+  color: var(--osx-color-text-secondary);
+  margin-top: 1px;
+  transition: color 0.08s ease;
+}
+
+/* =============================================================================
+   Menu — loading state
+   ============================================================================= */
+.xcell-titlebar__menu-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px 12px;
+  color: var(--osx-color-text-secondary);
+  font-size: 13px;
+}
+
+/* CSS-only macOS-style spinner */
+.xcell-titlebar__spinner {
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid rgba(235, 235, 245, 0.20);
+  border-top-color: var(--osx-color-accent);
+  border-radius: 50%;
+  animation: xcell-spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes xcell-spin {
+  to { transform: rotate(360deg); }
+}

@@ -1,0 +1,69 @@
+/*
+ * theme.css — Component-level color variables for xCell widget theming
+ *
+ * Imported once in App.tsx (after OSX.css).
+ * Defines --xcell-widget-* tokens consumed by overlay widgets (ZoomWidget,
+ * SyncClipboardWidget, and future canvas overlays).
+ *
+ * Light / dark switching:
+ *   Add .theme--light to the root wrapper element. The light/dark mode
+ *   manager only needs to toggle that class — all widget colors update
+ *   automatically via the overrides below.
+ *
+ * Scope convention (matches OSX.css):
+ *   --osx-*          → global base tokens  (OSX.css)
+ *   --xcell-widget-* → shared widget surface tokens  (this file)
+ *   --xcell-toggle-* → toggle-switch tokens           (this file)
+ *   --<component>-*  → component-local tokens (stay in component CSS)
+ */
+
+/* =============================================================================
+   Dark appearance (default — matches xCell dark-only baseline)
+   All values mirror the TitleBar menu panel and CSV dialog dark tokens.
+   ============================================================================= */
+:root {
+  /* Floating widget surface — same bg as .xcell-titlebar__menu */
+  --xcell-widget-bg:              rgb(44, 44, 46);
+  --xcell-widget-border:          rgba(255, 255, 255, 0.10);
+  --xcell-widget-shadow:          var(--osx-shadow-popover);
+
+  /* Button states inside a widget */
+  --xcell-widget-btn-bg:          transparent;
+  --xcell-widget-btn-bg-hover:    rgba(255, 255, 255, 0.08);
+  --xcell-widget-btn-bg-active:   rgba(255, 255, 255, 0.14);
+  --xcell-widget-btn-color:       var(--osx-color-icon);           /* resting: muted */
+  --xcell-widget-btn-color-hover: var(--osx-color-text-primary);   /* hover: full */
+  --xcell-widget-separator:       var(--osx-color-separator);
+
+  /* macOS-style toggle switch */
+  --xcell-toggle-track-off:       rgba(120, 120, 128, 0.32);  /* system fill, dark */
+  --xcell-toggle-track-on:        var(--osx-color-accent);
+  --xcell-toggle-thumb:           #ffffff;
+  --xcell-toggle-label:           var(--osx-color-text-primary);
+}
+
+/* =============================================================================
+   Light appearance overrides
+   Applied by adding .theme--light to the root element.
+   Values match macOS Aqua light system colors (mirrors csv-upload-dialog light).
+   ============================================================================= */
+.theme--light {
+  --xcell-widget-bg:              rgba(252, 252, 252, 0.92);
+  --xcell-widget-border:          rgba(0, 0, 0, 0.10);
+  --xcell-widget-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.12),
+    0 4px 12px  rgba(0, 0, 0, 0.14),
+    0 16px 40px rgba(0, 0, 0, 0.10);
+
+  --xcell-widget-btn-bg:          transparent;
+  --xcell-widget-btn-bg-hover:    rgba(0, 0, 0, 0.06);
+  --xcell-widget-btn-bg-active:   rgba(0, 0, 0, 0.10);
+  --xcell-widget-btn-color:       rgba(60, 60, 67, 0.45);     /* icon, light */
+  --xcell-widget-btn-color-hover: rgba(0, 0, 0, 0.85);
+  --xcell-widget-separator:       rgba(0, 0, 0, 0.07);
+
+  --xcell-toggle-track-off:       rgba(120, 120, 128, 0.24);  /* system fill, light */
+  --xcell-toggle-track-on:        #007AFF;                    /* accent, light */
+  --xcell-toggle-thumb:           #ffffff;
+  --xcell-toggle-label:           rgba(0, 0, 0, 0.85);        /* labelColor, light */
+}

@@ -1,0 +1,81 @@
+/*
+ * zoom-widget.css
+ *
+ * Floating zoom control — three icon-buttons in a pill, anchored bottom-right.
+ * Depends on: OSX.css + theme.css (both imported via App.tsx)
+ *
+ * BEM: .xcell-zoom-widget  /  __btn  /  __separator
+ */
+
+/* =============================================================================
+   Widget pill container
+   ============================================================================= */
+.xcell-zoom-widget {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  z-index: 10;
+
+  display: flex;
+  align-items: center;
+  height: 28px;
+
+  background: var(--xcell-widget-bg);
+  border: 1px solid var(--xcell-widget-border);
+  border-radius: 8px;
+  box-shadow: var(--xcell-widget-shadow);
+  overflow: hidden;  /* clip button hover bg to rounded corners */
+}
+
+/* =============================================================================
+   Icon button
+   ============================================================================= */
+.xcell-zoom-widget__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 100%;
+  padding: 0;
+  flex-shrink: 0;
+
+  background: var(--xcell-widget-btn-bg);
+  border: none;
+  outline: none;
+  color: var(--xcell-widget-btn-color);
+  cursor: pointer;
+  transition: background 0.08s ease, color 0.08s ease;
+}
+
+.xcell-zoom-widget__btn:hover {
+  background: var(--xcell-widget-btn-bg-hover);
+  color: var(--xcell-widget-btn-color-hover);
+}
+
+.xcell-zoom-widget__btn:active {
+  background: var(--xcell-widget-btn-bg-active);
+}
+
+.xcell-zoom-widget__btn:focus-visible {
+  /* Inset focus ring — keeps pill shape intact */
+  box-shadow: inset 0 0 0 2px var(--osx-color-accent);
+}
+
+.xcell-zoom-widget__btn svg {
+  display: block;
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+/* =============================================================================
+   Hairline separator between buttons
+   ============================================================================= */
+.xcell-zoom-widget__separator {
+  width: 1px;
+  height: 16px;
+  background: var(--xcell-widget-separator);
+  flex-shrink: 0;
+  pointer-events: none;
+}

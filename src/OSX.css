@@ -1,0 +1,90 @@
+/*
+ * OSX.css — Shared macOS design tokens and base styles for xCell
+ *
+ * Import this file once (App.tsx) so tokens are available globally.
+ * Component CSS files reference these via var(--osx-*).
+ *
+ * Scope convention:
+ *   --osx-*  →  tokens defined here, shared across ≥2 components
+ *   --<component>-*  →  component-local tokens (stay in component CSS)
+ *
+ * macOS HIG references:
+ *   NSColor system palette, SF Pro typeface, 8pt grid, Aqua visual design,
+ *   macOS Sequoia / Sonoma dark appearance values.
+ *
+ * Platform notes:
+ *   Windows / Fluent Design tokens → add .platform--windows overrides below
+ *   Vibrancy / NSVisualEffectView   → uncomment backdrop-filter per component
+ */
+
+/* =============================================================================
+   macOS base typography
+   All components inherit unless they declare their own font-family.
+   ============================================================================= */
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text",
+               "Helvetica Neue", Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.46154; /* 19 / 13 — macOS body line-height */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* =============================================================================
+   Dark appearance tokens  (xCell default — dark-only app for now)
+   These match macOS Sequoia dark system colors exactly.
+
+   Light-theme overrides:
+     Wrap the relevant root element with .theme--light and re-declare the
+     --osx-* vars you need to override. Example:
+       .theme--light { --osx-color-accent: #007AFF; }
+
+   Future: when light theme support lands, add a
+     @media (prefers-color-scheme: light) { :root { ... } }
+     block here so all components pick it up automatically.
+   ============================================================================= */
+:root {
+  /* Accent — system blue (dark variant: #0A84FF) */
+  --osx-color-accent:           #0A84FF;
+  --osx-color-accent-hover:     #409CFF;
+  --osx-color-accent-disabled:  rgba(10, 132, 255, 0.28);
+
+  /* Input / control surfaces */
+  --osx-color-bg-input:         rgba(58, 58, 60, 1);   /* NSColor.controlBackgroundColor dark */
+  --osx-color-bg-input-hover:   rgba(68, 68, 72, 1);
+
+  /* Typography */
+  --osx-color-text-primary:     rgba(255, 255, 255, 0.88);  /* NSColor.labelColor dark */
+  --osx-color-text-secondary:   rgba(235, 235, 245, 0.55);  /* NSColor.secondaryLabelColor dark */
+  --osx-color-text-placeholder: rgba(235, 235, 245, 0.30);  /* NSColor.tertiaryLabelColor dark */
+  --osx-color-text-on-accent:   #ffffff;
+
+  /* Borders & separators */
+  --osx-color-border-input:     rgba(255, 255, 255, 0.12);
+  --osx-color-border-focus:     #0A84FF;
+  --osx-color-separator:        rgba(255, 255, 255, 0.06);  /* NSColor.separatorColor dark */
+
+  /* Icons */
+  --osx-color-icon:             rgba(235, 235, 245, 0.38);
+  --osx-color-icon-accent:      #0A84FF;
+
+  /* Input field shadows
+     --osx-shadow-input        : resting border ring
+     --osx-shadow-input-focus  : focus ring (blue glow + border)
+     --osx-shadow-btn          : subtle button elevation */
+  --osx-shadow-input:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  --osx-shadow-input-focus:
+    0 0 0 3px rgba(10, 132, 255, 0.28),
+    inset 0 0 0 1px #0A84FF;
+  --osx-shadow-btn:
+    0 1px 2px rgba(0, 0, 0, 0.45),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.12);
+
+  /* Popover / panel shadow
+     Used by menus, sheets, and any floating surface */
+  --osx-shadow-popover:
+    0 0 0 0.5px rgba(0, 0, 0, 0.55),
+    0 4px 12px  rgba(0, 0, 0, 0.45),
+    0 16px 40px rgba(0, 0, 0, 0.55);
+}

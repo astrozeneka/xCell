@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 // import reactLogo from "./assets/react.svg";
 // import { invoke } from "@tauri-apps/api/core";
+import "./OSX.css";
+import "./theme.css";
 import "./App.css";
 import TitleBar from "./components/TitleBar";
 import CsvUploadDialogV2_1, { CellDataV2_1 } from "./components/csv-upload-dialog-v2-1";
@@ -14,6 +16,9 @@ import SubsetSelectorV2_1 from "./components/subset-selector-v2.1";
 import DotSizeSelector from "./components/dot-size-selector";
 import { Scatter3DV2 } from "./components/scatter-3d-v2";
 import { OverlyingCanvasV3 } from "./components/overlying-canvas-v3";
+import ZoomWidget from "./components/zoom-widget";
+import SyncSelectionWithClippboardWidget from "./components/sync-selection-with-clipboard";
+import { useTopDialogController } from "./hooks/useTopDialogController";
 
 const colorEncoder: ColorEncoder<CellDataV2_1> = {
   attributes: [{ name: "a_cluster", size: 1, feed: d => d.clusterIdx }],
@@ -80,6 +85,7 @@ function App() {
     return pointsDataSubset.map(d => ({ x: (d.umap_1 - cx) / span, y: (d.umap_2 - cy) / span, z: ((d.umap_3 ?? 0) - cz) / span }));
   }, [pointsDataSubset]);
 
+  const utdc = useTopDialogController();
   const handleLoad = (data: CellDataV2_1[]) => {
     console.log("Data", data);
     setPointsData(data);
@@ -87,6 +93,9 @@ function App() {
     setGroupList(patients);
     setTimeout(() => {
     setLcSubset(patients[0]);
+
+    // Update the menu
+    utdc.setTitle("Select");
     }, 1000);
   };
 
@@ -208,10 +217,16 @@ function App() {
             onModelMatrixChange={m => setRcMatrix(m as Float32Array<ArrayBuffer>)}
           />
 
-          <div style={{ position: "absolute", bottom: 16, right: 16, display: "flex", gap: 4, zIndex: 10, color: 'white' }}>
+          {/*<div style={{ position: "absolute", bottom: 16, right: 16, display: "flex", gap: 4, zIndex: 10, color: 'white' }}>
             <button onClick={() => setRcMatrix(m => mat4mul(new Float32Array([1.2, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 1]), m) as Float32Array<ArrayBuffer>)}>[+]</button>
             <button onClick={() => setRcMatrix(m => mat4mul(new Float32Array([1 / 1.2, 0, 0, 0, 0, 1 / 1.2, 0, 0, 0, 0, 1 / 1.2, 0, 0, 0, 0, 1]), m) as Float32Array<ArrayBuffer>)}>[-]</button>
-          </div>
+          </div>*/}
+          <SyncSelectionWithClippboardWidget></SyncSelectionWithClippboardWidget>
+          <ZoomWidget
+            onZoomIn={() => setRcMatrix(m => mat4mul(new Float32Array([1.2, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 1]), m) as Float32Array<ArrayBuffer>)}
+            onZoomOut={() => setRcMatrix(m => mat4mul(new Float32Array([1 / 1.2, 0, 0, 0, 0, 1 / 1.2, 0, 0, 0, 0, 1 / 1.2, 0, 0, 0, 0, 1]), m) as Float32Array<ArrayBuffer>)}
+            onResetZoom={() => setRcMatrix(new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]) as Float32Array<ArrayBuffer>)}
+          />
         </div>
       </HorizontalSplit>
       </div>

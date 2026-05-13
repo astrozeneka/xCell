@@ -46,9 +46,9 @@ export default function HorizontalSplit({
                         <div
                             key={`divider-${i}`}
                             onMouseDown={e => onDividerMouseDown(e, i - 1)}
-                            style={{ width: 5, flexShrink: 0, cursor: "col-resize", background: "#c8c8c8", transition: "background 0.15s ease" }}
-                            onMouseEnter={e => (e.currentTarget.style.background = "#0078d4")}
-                            onMouseLeave={e => (e.currentTarget.style.background = "#c8c8c8")}
+                            style={{ width: 5, flexShrink: 0, cursor: "col-resize", background: "#c8c8c800", transition: "background 0.15s ease", marginLeft: -2.0, marginRight: -2.0, zIndex: 999 }}
+                            onMouseEnter={e => (e.currentTarget.style.background = "#0078d400")}
+                            onMouseLeave={e => (e.currentTarget.style.background = "#c8c8c800")}
                         />
                     )}
                     <div

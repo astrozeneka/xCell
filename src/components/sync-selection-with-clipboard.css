@@ -1,0 +1,96 @@
+/*
+ * sync-selection-with-clipboard.css
+ *
+ * Floating toggle pill — anchored bottom-left.
+ * Contains a macOS-style toggle switch (track + thumb) and a label.
+ * Depends on: OSX.css + theme.css (both imported via App.tsx)
+ *
+ * BEM: .xcell-sync-clipboard  /  __toggle  /  __toggle--on  /  __thumb  /  __label
+ */
+
+/* =============================================================================
+   Widget pill container
+   ============================================================================= */
+.xcell-sync-clipboard {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  z-index: 10;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 10px 0 8px;
+
+  background: var(--xcell-widget-bg);
+  border: 1px solid var(--xcell-widget-border);
+  border-radius: 8px;
+  box-shadow: var(--xcell-widget-shadow);
+
+  user-select: none;
+}
+
+/* =============================================================================
+   Toggle switch — track
+   Matches macOS UISwitch geometry: 31×19 px, 10px border-radius.
+   ============================================================================= */
+.xcell-sync-clipboard__toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+
+  width: 31px;
+  height: 19px;
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+  outline: none;
+  cursor: pointer;
+
+  background: var(--xcell-toggle-track-off);
+  transition: background 0.20s ease;
+}
+
+.xcell-sync-clipboard__toggle--on {
+  background: var(--xcell-toggle-track-on);
+}
+
+.xcell-sync-clipboard__toggle:focus-visible {
+  box-shadow: 0 0 0 3px var(--osx-color-accent-disabled);
+}
+
+/* =============================================================================
+   Toggle switch — thumb
+   ============================================================================= */
+.xcell-sync-clipboard__thumb {
+  position: absolute;
+  top: 1.5px;
+  left: 1.5px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--xcell-toggle-thumb);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.40),
+    0 0.5px 0.5px rgba(0, 0, 0, 0.20);
+  transition: transform 0.20s ease;
+  pointer-events: none;
+}
+
+.xcell-sync-clipboard__toggle--on .xcell-sync-clipboard__thumb {
+  transform: translateX(12px);
+}
+
+/* =============================================================================
+   Label
+   ============================================================================= */
+.xcell-sync-clipboard__label {
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--xcell-toggle-label);
+  white-space: nowrap;
+  cursor: default;
+}
