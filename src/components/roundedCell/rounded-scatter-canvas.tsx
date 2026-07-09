@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { ColorEncoder, Transform } from "../../utils";
 import { compileShader } from "../../gl-utils";
+import { fitTransform } from "../scatter-canvas";
 
 
 export interface RoundedScatterCanvasProps<T> {
@@ -12,6 +13,7 @@ export interface RoundedScatterCanvasProps<T> {
     setTransform?: (t: Transform) => void;
     size: { w: number; h: number };
     lod: number;
+    cellRadius: number;
 }
 export default function RoundedScatterCanvas<T>({
     data,
@@ -22,15 +24,16 @@ export default function RoundedScatterCanvas<T>({
     setTransform,
     size,
     lod,
+    cellRadius,
 }: RoundedScatterCanvasProps<T>) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const readyCalledRef = useRef(false);
-    const glRef = useRef<{ gl: WebGLRenderingContext; prog: WebGLProgram; lods: { buf: WebGLBuffer; count: number }[] } | null>(null);
+    const fittedDataRef = useRef<T[] | null>(null);
+    const glRef = useRef<{ gl: WebGLRenderingContext; prog: WebGLProgram; lods: { buf: WebGLBuffer; count: number }[]; scaleLoc: WebGLUniformLocation; offsetLoc: WebGLUniformLocation; sizeLoc: WebGLUniformLocation } | null>(null);
 
     // Prepare the buffer data
     useEffect(() => {
         console.log(data);
-        const radius = 0.5;
         readyCalledRef.current = false;
 
         const gl = canvasRef.current!.getContext("webgl")!;
@@ -38,15 +41,11 @@ export default function RoundedScatterCanvas<T>({
         gl.clearColor(0, 0, 0, 1);
 
         const prog = gl.createProgram()!;
-        gl.attachShader(prog, compileShader(gl, gl.VERTEX_SHADER,   `attribute vec2 a_pos; attribute float a_lod; void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }`));
+        gl.attachShader(prog, compileShader(gl, gl.VERTEX_SHADER,   `attribute vec2 a_pos; attribute float a_lod; uniform float u_scale; uniform vec2 u_offset; uniform vec2 u_size; void main() { float sx=a_pos.x*u_scale+u_offset.x; float sy=-a_pos.y*u_scale+u_offset.y; gl_Position=vec4(2.0*sx/u_size.x-1.0,1.0-2.0*sy/u_size.y,0.0,1.0); }`));
         gl.attachShader(prog, compileShader(gl, gl.FRAGMENT_SHADER, `precision mediump float; void main() { gl_FragColor = vec4(1.0, 0.5, 0.0, 1.0); }`));
         gl.linkProgram(prog);
 
-        const xs = data.map(xAccessor), ys = data.map(yAccessor);
-        const [xMin, xMax] = [Math.min(...xs), Math.max(...xs)];
-        const [yMin, yMax] = [Math.min(...ys), Math.max(...ys)];
-        const nx = (v: number) => xMin === xMax ? 0 : ((v - xMin) / (xMax - xMin)) * 1.6 - 0.8;
-        const ny = (v: number) => yMin === yMax ? 0 : ((v - yMin) / (yMax - yMin)) * 1.6 - 0.8;
+        const radius = cellRadius;
 
         // LOD configuration: 4, 8, 16, … up to lod (4 * 2^i)
         const lodVertCounts: number[] = [];
@@ -55,7 +54,7 @@ export default function RoundedScatterCanvas<T>({
         const lods = lodVertCounts.map(nv => {
             const verts: number[] = [];
             for (const d of data) {
-                const cx = nx(xAccessor(d)), cy = ny(yAccessor(d));
+                const cx = xAccessor(d), cy = yAccessor(d);
                 for (let i = 0; i < nv; i++) {
                     const a1 = (i / nv) * Math.PI * 2, a2 = ((i + 1) / nv) * Math.PI * 2;
                     // interleaved: [x, y, nv] per vertex
@@ -68,17 +67,28 @@ export default function RoundedScatterCanvas<T>({
             return { buf, count: verts.length / 3 };
         });
 
-        glRef.current = { gl, prog, lods };
-    }, [data, xAccessor, yAccessor, size, lod]);
+        const scaleLoc = gl.getUniformLocation(prog, "u_scale")!;
+        const offsetLoc = gl.getUniformLocation(prog, "u_offset")!;
+        const sizeLoc = gl.getUniformLocation(prog, "u_size")!;
+        glRef.current = { gl, prog, lods, scaleLoc, offsetLoc, sizeLoc };
+    }, [data, xAccessor, yAccessor, size, lod, cellRadius]);
 
     // Draw circles
     useEffect(() => {
         const s = glRef.current;
-        if (!s) return;
+        if (!s || size.w === 0 || size.h === 0) return;
+        if (setTransform && fittedDataRef.current !== data) {
+            fittedDataRef.current = data;
+            setTransform(fitTransform(data, xAccessor, yAccessor, size.w, size.h));
+            return;
+        }
         const { buf, count } = s.lods[Math.log2(lod / 4)];
         const stride = 3 * 4; // [x, y, nv] × 4 bytes
-        s.gl.clear(s.gl.COLOR_BUFFER_BIT);
         s.gl.useProgram(s.prog);
+        s.gl.uniform1f(s.scaleLoc, transform.scale);
+        s.gl.uniform2f(s.offsetLoc, transform.x, transform.y);
+        s.gl.uniform2f(s.sizeLoc, size.w, size.h);
+        s.gl.clear(s.gl.COLOR_BUFFER_BIT);
         s.gl.bindBuffer(s.gl.ARRAY_BUFFER, buf);
         const posLoc = s.gl.getAttribLocation(s.prog, "a_pos");
         s.gl.enableVertexAttribArray(posLoc);
@@ -87,7 +97,7 @@ export default function RoundedScatterCanvas<T>({
         s.gl.enableVertexAttribArray(nvLoc);
         s.gl.vertexAttribPointer(nvLoc, 1, s.gl.FLOAT, false, stride, 2 * 4);
         s.gl.drawArrays(s.gl.TRIANGLES, 0, count);
-    }, [data, xAccessor, yAccessor, size, lod]);
+    }, [data, xAccessor, yAccessor, size, lod, transform]);
 
     // Prepare the color encoder to configure the fragment shader (to do later - need a mvp first)
     useEffect(() => {
