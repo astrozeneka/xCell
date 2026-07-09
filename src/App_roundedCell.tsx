@@ -11,6 +11,7 @@ export default function App() {
     const lcRef = useRef<HTMLDivElement>(null);
     const [lcSize, setLcSize] = useState({ w: 0, h: 0 });
     const [lcTransform, setLcTransform] = useState<Transform>({ x: 0, y: 0, scale: 1 });
+    const [lcLod, setLcLod] = useState(8);
 
     const [pointsData, setPointsData] = useState<CellDataV2_1[]>([]);
     const [pointsDataSubset, setPointsDataSubset] = useState<CellDataV2_1[]>([]);
@@ -76,7 +77,7 @@ export default function App() {
                     size={lcSize}
                     transform={lcTransform}
                     setTransform={setLcTransform}
-                    circleVertices={16}
+                    lod={lcLod}
                 ></RoundedScatterCanvas>
             </div>
         </div>
