@@ -35,7 +35,7 @@ export function fitTransform<T>(data: T[], xAccessor: (d: T) => number, yAccesso
 function glslType(size: 1 | 2 | 3 | 4) { return size === 1 ? "float" : `vec${size}`; }
 function varyingName(attrName: string)   { return "v" + attrName.slice(1); }
 
-function buildVertShader(enc: ColorEncoder<any>): string {
+export function buildVertShader(enc: ColorEncoder<any>): string {
     const attrDecls    = enc.attributes.map(a => `attribute ${glslType(a.size)} ${a.name};`).join("\n");
     const varyingDecls = enc.attributes.map(a => `varying ${glslType(a.size)} ${varyingName(a.name)};`).join("\n");
     const uniformDecls = enc.uniforms.map(u => `uniform ${u.type} ${u.name};`).join("\n");
@@ -62,7 +62,7 @@ ${assigns}
 }`;
 }
 
-function buildFragShader(enc: ColorEncoder<any>): string {
+export function buildFragShader(enc: ColorEncoder<any>): string {
     const varyingDecls = enc.attributes.map(a => `varying ${glslType(a.size)} ${varyingName(a.name)};`).join("\n");
     const uniformDecls = enc.uniforms.map(u => `uniform ${u.type} ${u.name};`).join("\n");
     const aliases = enc.attributes.map(a => `    ${glslType(a.size)} ${a.name} = ${varyingName(a.name)};`).join("\n");

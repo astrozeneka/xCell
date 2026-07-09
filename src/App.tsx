@@ -22,7 +22,7 @@ import { useTopDialogController } from "./hooks/useTopDialogController";
 import CanvasToolbar from "./components/canvas-toolbar";
 import DotSizeSelectorOsx from "./components/dot-size-selector-osx";
 
-const colorEncoder: ColorEncoder<CellDataV2_1> = {
+export const colorEncoder: ColorEncoder<CellDataV2_1> = {
   attributes: [{ name: "a_cluster", size: 1, feed: d => d.clusterIdx }],
   uniforms: [],
   colorGlsl: `
