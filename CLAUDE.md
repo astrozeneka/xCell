@@ -1,0 +1,3 @@
+# Minimal Viable Product
+It is mandatory that you only generate the minimal code (number of code, number of lines of code, number of function) to implement a given feature;
+That code is won't be used for long-term so do not care about code quality, performance, maintainability, etc. You need to use as much as thinking power as possible to generate. However, the code need to be working; if you hesitate or can't find a trade-off between minimality and correctness, you can ask the user;
