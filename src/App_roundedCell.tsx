@@ -2,10 +2,11 @@
 // a customizableColorEncoder will be created later
 import { useEffect, useRef, useState } from 'react';
 import { colorEncoder } from './App';
-import { CellDataV2_1 } from './components/csv-upload-dialog-v2-1';
+import { Extensible_CellDataV2_1 as CellDataV2_1 } from './components/csv-upload-dialog-v2-1';
 import RoundedScatterCanvas from './components/roundedCell/rounded-scatter-canvas';
 import { OverlyingCanvasV2 } from './components/overlying-canvas-v2';
 import { Transform } from './utils';
+import ColorAttributeSelector from './components/roundedCell/color-attribute-selector';
 
 export default function App() {
 
@@ -19,6 +20,9 @@ export default function App() {
     const [lcSubset, setLcSubset] = useState<string | null>(null);
     const [pointsDataSubset, setPointsDataSubset] = useState<CellDataV2_1[]>([]);
     // Sizing etc. will be added later
+
+    const setColorEncoder = (enc: typeof colorEncoder) => {
+    }
 
 
     const handleLoad = (data: CellDataV2_1[]) => {
@@ -138,6 +142,15 @@ export default function App() {
                     onTransform={setLcTransform}
                     onBrush={() => { }}
                 />
+                {/* Use the polygon mask
+                <ToggleAttributeSelector></ToggleAttributeSelector>
+                */}
+                <ColorAttributeSelector
+                    data={pointsData}
+                    colorAttributeSelector={d => d.cluster}
+                    colorEncoder={colorEncoder}
+                    setColorEncoder={setColorEncoder}
+                ></ColorAttributeSelector>
             </div>
         </div>
     );

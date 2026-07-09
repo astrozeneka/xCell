@@ -14,6 +14,10 @@ export interface CellDataV2_1 {
     SampleId: string;
 }
 
+export interface Extensible_CellDataV2_1 extends CellDataV2_1 {
+    [key: string]: any; // Allow additional properties with any key and value type
+}
+
 interface Props {
     onLoad: (data: CellDataV2_1[]) => void;
 }

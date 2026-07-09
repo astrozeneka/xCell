@@ -53,12 +53,13 @@ export default function RoundedScatterCanvas<T>({
 
         const lods = lodVertCounts.map(nv => {
             const verts: number[] = [];
+            const r = radius * Math.sqrt(2 * Math.PI / (nv * Math.sin(2 * Math.PI / nv)));
             for (const d of data) {
                 const cx = xAccessor(d), cy = yAccessor(d);
                 for (let i = 0; i < nv; i++) {
                     const a1 = (i / nv) * Math.PI * 2, a2 = ((i + 1) / nv) * Math.PI * 2;
                     // interleaved: [x, y, nv] per vertex
-                    verts.push(cx, cy, nv,  cx + radius * Math.cos(a1), cy + radius * Math.sin(a1), nv,  cx + radius * Math.cos(a2), cy + radius * Math.sin(a2), nv);
+                    verts.push(cx, cy, nv,  cx + r * Math.cos(a1), cy + r * Math.sin(a1), nv,  cx + r * Math.cos(a2), cy + r * Math.sin(a2), nv);
                 }
             }
             const buf = gl.createBuffer()!;

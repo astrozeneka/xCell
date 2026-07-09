@@ -49,7 +49,9 @@ function App() {
     setGreetMsg(await invoke("greet", { name }));
   }*/
 
-
+  const setColorEncoder = ()=>{
+    throw new Error("Unimplemented method")
+  }
 
   const lcRef = useRef<HTMLDivElement>(null);
   const [lcSize, setLcSize] = useState({ w: 0, h: 0 });
