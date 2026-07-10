@@ -1,12 +1,10 @@
 
-// a customizableColorEncoder will be created later
-import { useEffect, useRef, useState } from 'react';
-import { colorEncoder } from './App';
-import { Extensible_CellDataV2_1 as CellDataV2_1 } from './components/csv-upload-dialog-v2-1';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import RoundedScatterCanvas from './components/roundedCell/rounded-scatter-canvas';
 import { OverlyingCanvasV2 } from './components/overlying-canvas-v2';
-import { Transform } from './utils';
+import { ColorEncoder, CustomRecordColorEncoder, Transform } from './utils';
 import ColorAttributeSelector from './components/roundedCell/color-attribute-selector';
+import ToggleAttributeSelector from './components/roundedCell/toggle-attribute-selector';
 
 export default function App() {
 
@@ -14,21 +12,42 @@ export default function App() {
     const [lcSize, setLcSize] = useState({ w: 0, h: 0 });
     const [lcTransform, setLcTransform] = useState<Transform>({ x: 0, y: 0, scale: 1 });
     const [lcLod, setLcLod] = useState(16);
-    const lcCellRadius = 0.01;
+    const lcCellRadius = 0.004;
 
-    const [pointsData, setPointsData] = useState<CellDataV2_1[]>([]);
+    const [pointsData, setPointsData] = useState<Record<string, any>[]>([]);
     const [lcSubset, setLcSubset] = useState<string | null>(null);
-    const [pointsDataSubset, setPointsDataSubset] = useState<CellDataV2_1[]>([]);
+    const [selectionMask, setSelectionMask] = useState<Float32Array | null>(null);
+
+    const [pointsDataSubset, setPointsDataSubset] = useState<Record<string, any>[]>([]);
     // Sizing etc. will be added later
 
-    const setColorEncoder = (enc: typeof colorEncoder) => {
-    }
+    const [lcColorEncoder, setLcColorEncoder] = useState<ColorEncoder<Record<string, any>> | null>(null);
+    const [palette, setPalette] = useState<Record<string, string>>({});
+    const [hiddenNiches, setHiddenNiches] = useState<Set<string>>(new Set());
+
+    const xAccessor = useCallback((d: Record<string, any>) => d.x_slide_mm as number, []);
+    const yAccessor = useCallback((d: Record<string, any>) => d.y_slide_mm as number, []);
+    const colorAttributeSelector = useCallback((d: Record<string, any>) => d.cell_type as string, []);
+    const nicheSelector = useCallback((d: Record<string, any>) => d.niche as string, []);
 
 
-    const handleLoad = (data: CellDataV2_1[]) => {
+    useEffect(() => {
+        fetch("/cell_type_colors.csv").then(r => r.text()).then(text => {
+            const p: Record<string, string> = {};
+            text.trim().split(/\r?\n/).slice(1).forEach(l => { const [k, v] = l.split(","); p[k] = v; });
+            setPalette(p);
+        });
+    }, []);
+
+    useEffect(() => {
+        if (Object.keys(palette).length === 0) return;
+        setLcColorEncoder(new CustomRecordColorEncoder(colorAttributeSelector, palette, (d) => !hiddenNiches.has(nicheSelector(d))));
+    }, [palette, hiddenNiches]);
+
+    const handleLoad = (data: Record<string, any>[]) => {
         console.log("Data", data);
         setPointsData(data);
-        const patients = Array.from(new Set(data.map(d => d.SampleId)));
+        const patients = Array.from(new Set(data.map(d => d.sample_id)));
         // setGroupList(patients); // the patient selection need to be redesigned
         setTimeout(() => {
             setLcSubset(patients[0]);
@@ -44,7 +63,7 @@ export default function App() {
     };
 
     useEffect(() => {
-        if (lcSubset) setPointsDataSubset(pointsData.filter(d => d.SampleId === lcSubset));
+        if (lcSubset) setPointsDataSubset(pointsData.filter(d => d.sample_id === lcSubset));
     }, [lcSubset, pointsData]);
 
     // Debuging code (remove later), seeding cells
@@ -74,7 +93,7 @@ export default function App() {
         setPointsDataSubset(seed.slice(0, 2));
     }, []);*/
     useEffect(() => {
-        fetch("/cosmx-staining-cluster-head.csv")
+        /*fetch("/cosmx-staining-cluster-head.csv")
             .then(r => r.text())
             .then(text => {
                 const lines = text.split(/\r?\n/);
@@ -89,7 +108,42 @@ export default function App() {
                     return { id: idIdx >= 0 ? cols[idIdx] : String(i), x: +cols[xIdx], y: +cols[yIdx], umap_1: +cols[u1Idx], umap_2: +cols[u2Idx], umap_3: +cols[u3Idx], cluster, clusterIdx: clusterMap.get(cluster)!, SampleId: cols[sIdx] };
                 });
                 handleLoad(data);
+            });*/
+        fetch("/nhoods_with_motifs_prepared_317.csv")
+            .then(r => r.text())
+            .then(text => {
+                const lines = text.split(/\r?\n/);
+                const headers = lines[0].split(",").map(h => h.replace(/"/g, ""));
+                /* [
+                    "cell_id",
+                    "B.Plasma",
+                    "CD4T",
+                    "CD8T",
+                    "Endothelial",
+                    "Enteric.Glial",
+                    "Epithelial",
+                    "Fibroblast",
+                    "Mast",
+                    "Myeloid",
+                    "Other.T.cells",
+                    "Others",
+                    "cell_type",
+                    "sample_id",
+                    "motif",
+                    "cn",
+                    "x_slide_mm",
+                    "y_slide_mm"
+                ] */
+                const data = lines.slice(1).filter(Boolean).map(line => {
+                    const cols = line.split(",").map(c => c.replace(/"/g, ""));
+                    const row: Record<string, any> = {};
+                    headers.forEach((h, i) => { row[h] = cols[i] !== '' && !isNaN(Number(cols[i])) ? Number(cols[i]) : cols[i]; });
+                    return row;
+                });
+                handleLoad(data);
+                console.log("Headers", headers);
             });
+
     }, []);
 
 
@@ -112,7 +166,7 @@ export default function App() {
     }, []);
 
     useEffect(() => {
-        const DOWNSCALING = 0.1 // FOR DEBUGGING
+        const DOWNSCALING = 0.8 // FOR DEBUGGING AND/OR PERFORMANCE
         const drawnPx = lcCellRadius * lcTransform.scale * DOWNSCALING;
         let lod = 4;
         while (lod < Math.PI * 2 * drawnPx && lod < 16) lod <<= 1;
@@ -124,17 +178,17 @@ export default function App() {
         <div style={{ height: "100vh", width: "100vw", display: "flex", flexDirection: "column", position: "absolute", top: 0, left: 0 }}>
             <div ref={lcRef} style={{ height: "100%", width: "100%", position: "relative" }}>
                 {/* Temporarily set width to 100%, in practice it should use a dynamic resizer like in professional app */}
-                <RoundedScatterCanvas
+                {lcColorEncoder && <RoundedScatterCanvas
                     data={pointsDataSubset}
-                    xAccessor={d => d.x}
-                    yAccessor={d => d.y}
-                    colorEncoder={colorEncoder}
+                    xAccessor={xAccessor}
+                    yAccessor={yAccessor}
+                    colorEncoder={lcColorEncoder}
                     size={lcSize}
                     transform={lcTransform}
                     setTransform={setLcTransform}
                     lod={lcLod}
                     cellRadius={lcCellRadius}
-                ></RoundedScatterCanvas>
+                />}
                 <OverlyingCanvasV2
                     size={lcSize}
                     mode="pan"
@@ -142,15 +196,18 @@ export default function App() {
                     onTransform={setLcTransform}
                     onBrush={() => { }}
                 />
-                {/* Use the polygon mask
-                <ToggleAttributeSelector></ToggleAttributeSelector>
-                */}
                 <ColorAttributeSelector
                     data={pointsData}
-                    colorAttributeSelector={d => d.cluster}
-                    colorEncoder={colorEncoder}
-                    setColorEncoder={setColorEncoder}
-                ></ColorAttributeSelector>
+                    colorAttributeSelector={colorAttributeSelector}
+                    palette={palette}
+                    setPalette={setPalette}
+                />
+                <ToggleAttributeSelector
+                    data={pointsData}
+                    nicheSelector={nicheSelector}
+                    hiddenNiches={hiddenNiches}
+                    setHiddenNiches={setHiddenNiches}
+                />
             </div>
         </div>
     );
