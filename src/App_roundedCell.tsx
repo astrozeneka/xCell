@@ -6,12 +6,15 @@ import { ColorEncoder, CustomRecordColorEncoder, Transform } from './utils';
 import ColorAttributeSelector from './components/roundedCell/color-attribute-selector';
 import ToggleAttributeSelector from './components/roundedCell/toggle-attribute-selector';
 import SampleLabelsOverlay from './components/roundedCell/sample-label-overlay';
+import VoronoidOverlay from './components/voronoid/voronoid-overlay';
 
 export default function App() {
 
     const lcRef = useRef<HTMLDivElement>(null);
     const [lcSize, setLcSize] = useState({ w: 0, h: 0 });
     const [lcTransform, setLcTransform] = useState<Transform>({ x: 0, y: 0, scale: 1 });
+    const lcTransformRef = useRef<Transform>(lcTransform);
+    lcTransformRef.current = lcTransform;
     const [lcLod, setLcLod] = useState(16);
     const lcCellRadius = 0.004;
 
@@ -40,7 +43,10 @@ export default function App() {
     const yAccessor = useCallback((d: Record<string, any>) => d.y_slide_mm as number, []);
     const colorAttributeSelector = useCallback((d: Record<string, any>) => d.cell_type as string, []);
     const nicheSelector = useCallback((d: Record<string, any>) => d.cn as string, []);
-
+    const voronoidColorAccessor = useCallback((d: Record<string, any>) => {
+        if (d['cell_type'] === 'Epithelial') return '#ff0000';
+        else return '#dddddd';
+    }, []);
 
     useEffect(() => {
         fetch("/cell_type_colors.csv").then(r => r.text()).then(text => {
@@ -191,7 +197,6 @@ export default function App() {
         let lod = 4;
         while (lod < Math.PI * 2 * drawnPx && lod < 16) lod <<= 1;
         setLcLod(lod);
-        console.log(lod)
     }, [lcTransform.scale]);
 
     return (
@@ -228,6 +233,15 @@ export default function App() {
                     nicheSelector={nicheSelector}
                     hiddenNiches={hiddenNiches}
                     setHiddenNiches={setHiddenNiches}
+                />
+                <VoronoidOverlay
+                    width={800}
+                    height={800}
+                    data={pointsDataSubset}
+                    xAccessor={xAccessor}
+                    yAccessor={yAccessor}
+                    voronoidColorAccessor={voronoidColorAccessor}
+                    transformRef={lcTransformRef}
                 />
             </div>
         </div>
