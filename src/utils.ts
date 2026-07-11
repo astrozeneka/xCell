@@ -33,7 +33,7 @@ export class CustomRecordColorEncoder<T> implements ColorEncoder<T> {
         public selector: (d: T) => string,
         public palette: Record<string, string>,   // value → "#rrggbb"
         public isVisibleSelector: ((d: T) => boolean) | null = null,
-        fallback = "#888888",
+        fallback = "#dfdfdf",
     ) {
         this.attributes = [{
             name: "a_color",

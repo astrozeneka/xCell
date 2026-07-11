@@ -5,6 +5,7 @@ import { OverlyingCanvasV2 } from './components/overlying-canvas-v2';
 import { ColorEncoder, CustomRecordColorEncoder, Transform } from './utils';
 import ColorAttributeSelector from './components/roundedCell/color-attribute-selector';
 import ToggleAttributeSelector from './components/roundedCell/toggle-attribute-selector';
+import SampleLabelsOverlay from './components/roundedCell/sample-label-overlay';
 
 export default function App() {
 
@@ -21,6 +22,16 @@ export default function App() {
     const [pointsDataSubset, setPointsDataSubset] = useState<Record<string, any>[]>([]);
     // Sizing etc. will be added later
 
+    const [sampleBounds, setSampleBounds] = useState<Record<string, { minX: number; maxX: number; minY: number; maxY: number }>>({});
+    const [clinicalEntries, setClinicalEntries] = useState<{ sid: string; patient: string; pcr: string }[]>([]);
+    useEffect(() => {
+        fetch("/Clinical_data.csv").then(r => r.text()).then(text => {
+            const lines = text.split(/[\r\n]+/).filter(Boolean);
+            const h = lines[0].split(",");
+            const [si, pi, ci] = ["SampleId", "Patients", "pCR"].map(n => h.indexOf(n));
+            setClinicalEntries(lines.slice(1).filter(l => l.split(",")[si]).map(l => { const c = l.split(","); return { sid: c[si], patient: c[pi], pcr: c[ci] }; }));
+        });
+    }, []);
     const [lcColorEncoder, setLcColorEncoder] = useState<ColorEncoder<Record<string, any>> | null>(null);
     const [palette, setPalette] = useState<Record<string, string>>({});
     const [hiddenNiches, setHiddenNiches] = useState<Set<string>>(new Set());
@@ -28,7 +39,7 @@ export default function App() {
     const xAccessor = useCallback((d: Record<string, any>) => d.x_slide_mm as number, []);
     const yAccessor = useCallback((d: Record<string, any>) => d.y_slide_mm as number, []);
     const colorAttributeSelector = useCallback((d: Record<string, any>) => d.cell_type as string, []);
-    const nicheSelector = useCallback((d: Record<string, any>) => d.niche as string, []);
+    const nicheSelector = useCallback((d: Record<string, any>) => d.cn as string, []);
 
 
     useEffect(() => {
@@ -47,7 +58,16 @@ export default function App() {
     const handleLoad = (data: Record<string, any>[]) => {
         console.log("Data", data);
         setPointsData(data);
-        const patients = Array.from(new Set(data.map(d => d.sample_id)));
+        const bounds: Record<string, { minX: number; maxX: number; minY: number; maxY: number }> = {};
+        data.forEach(d => {
+            const sid = d.sample_id as string;
+            const x = d.x_slide_mm as number, y = d.y_slide_mm as number;
+            if (!bounds[sid]) bounds[sid] = { minX: x, maxX: x, minY: y, maxY: y };
+            else { bounds[sid].minX = Math.min(bounds[sid].minX, x); bounds[sid].maxX = Math.max(bounds[sid].maxX, x); bounds[sid].minY = Math.min(bounds[sid].minY, y); bounds[sid].maxY = Math.max(bounds[sid].maxY, y); }
+        });
+        setSampleBounds(bounds);
+        //const patients = Array.from(new Set(data.map(d => d.sample_id)));
+        const patients = Array.from(new Set(data.map(d => 'all')));
         // setGroupList(patients); // the patient selection need to be redesigned
         setTimeout(() => {
             setLcSubset(patients[0]);
@@ -63,7 +83,7 @@ export default function App() {
     };
 
     useEffect(() => {
-        if (lcSubset) setPointsDataSubset(pointsData.filter(d => d.sample_id === lcSubset));
+        if (lcSubset) setPointsDataSubset(pointsData.filter(d => 'all' === lcSubset));
     }, [lcSubset, pointsData]);
 
     // Debuging code (remove later), seeding cells
@@ -109,7 +129,7 @@ export default function App() {
                 });
                 handleLoad(data);
             });*/
-        fetch("/nhoods_with_motifs_prepared_317.csv")
+        fetch("/nhoods_with_motifs_prepared.csv")
             .then(r => r.text())
             .then(text => {
                 const lines = text.split(/\r?\n/);
@@ -189,6 +209,7 @@ export default function App() {
                     lod={lcLod}
                     cellRadius={lcCellRadius}
                 />}
+                <SampleLabelsOverlay sampleBounds={sampleBounds} transform={lcTransform} size={lcSize} clinicalEntries={clinicalEntries} />
                 <OverlyingCanvasV2
                     size={lcSize}
                     mode="pan"
