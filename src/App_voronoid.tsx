@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { Transform } from "./utils";
 
 interface Point { x: number; y: number }
 
@@ -90,6 +91,15 @@ function computeVoronoi(points: Point[], maxCellRadius = 80): VoronoiCell[] {
 const COLORS = ["#a8d8ea", "#aa96da", "#fcbad3", "#ffffd2"];
 
 export default function App() {
+
+
+  
+  const lcRef = useRef<HTMLDivElement>(null);
+  const [lcSize, setLcSize] = useState({ w: 0, h: 0 });
+  const [lcTransform, setLcTransform] = useState<Transform>({ x: 0, y: 0, scale: 1 });
+  const [lcLod, setLcLod] = useState(16);
+  const lcCellRadius = 0.004;
+
   const [pointsData] = useState<Point[]>([
     { x: 100, y: 100 }, { x: 200, y: 100 },
     { x: 200, y: 200 }, { x: 100, y: 200 },
@@ -99,22 +109,27 @@ export default function App() {
   const cells = computeVoronoi(pointsData);
 
   return (
-    <div>
-      <svg width={400} height={400} style={{ border: "1px solid #ccc" }}>
-        {cells.map((cell, i) => (
-          <polygon
-            key={i}
-            points={cell.polygon.map(p => `${p.x},${p.y}`).join(" ")}
-            fill={COLORS[i % COLORS.length]}
-            stroke="#333"
-            strokeWidth={1}
-          />
-        ))}
-        {/* site dots */}
-        {pointsData.map((p, i) => (
-          <circle key={i} cx={p.x} cy={p.y} r={4} fill="#333" />
-        ))}
-      </svg>
-    </div>
+    <>
+      <div style={{ height: "100vh", width: "100vw", display: "flex", flexDirection: "column", position: "absolute", top: 0, left: 0 }}>
+          <div ref={lcRef} style={{ height: "100%", width: "100%", position: "relative" }}>
+
+      </div>
+        <svg width={400} height={400} style={{ border: "1px solid #ccc" }}>
+          {cells.map((cell, i) => (
+            <polygon
+              key={i}
+              points={cell.polygon.map(p => `${p.x},${p.y}`).join(" ")}
+              fill={COLORS[i % COLORS.length]}
+              stroke="#333"
+              strokeWidth={1}
+            />
+          ))}
+          {/* site dots */}
+          {pointsData.map((p, i) => (
+            <circle key={i} cx={p.x} cy={p.y} r={4} fill="#333" />
+          ))}
+        </svg>
+      </div>
+    </>
   );
 }

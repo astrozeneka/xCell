@@ -1,0 +1,12 @@
+cell_type,color
+Epithelial,#B71C1C
+B.Plasma,#1565C0
+CD4T,#9467bd
+CD8T,#6A3D9A
+Other.T.cells,#C3A6E0
+Myeloid,#F4D03F
+Mast,#ffbb78
+Fibroblast,#2ca02c
+Endothelial,#FF6F00
+Enteric.Glial,#17A2B8
+Others,#9E9E9E

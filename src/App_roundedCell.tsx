@@ -1,16 +1,19 @@
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import RoundedScatterCanvas from './components/roundedCell/rounded-scatter-canvas';
 import { OverlyingCanvasV2 } from './components/overlying-canvas-v2';
 import { ColorEncoder, CustomRecordColorEncoder, Transform } from './utils';
 import ColorAttributeSelector from './components/roundedCell/color-attribute-selector';
 import ToggleAttributeSelector from './components/roundedCell/toggle-attribute-selector';
+import VoronoidOverlay from './components/voronoid/voronoid-overlay';
 
 export default function App() {
 
     const lcRef = useRef<HTMLDivElement>(null);
     const [lcSize, setLcSize] = useState({ w: 0, h: 0 });
     const [lcTransform, setLcTransform] = useState<Transform>({ x: 0, y: 0, scale: 1 });
+    const lcTransformRef = useRef<Transform>(lcTransform);
+    lcTransformRef.current = lcTransform;
     const [lcLod, setLcLod] = useState(16);
     const lcCellRadius = 0.004;
 
@@ -171,8 +174,9 @@ export default function App() {
         let lod = 4;
         while (lod < Math.PI * 2 * drawnPx && lod < 16) lod <<= 1;
         setLcLod(lod);
-        console.log(lod)
     }, [lcTransform.scale]);
+
+    const voronoidPoints = useMemo(() => pointsDataSubset.map(d => ({ x: xAccessor(d), y: yAccessor(d), color: '' })), [pointsDataSubset]);
 
     return (
         <div style={{ height: "100vh", width: "100vw", display: "flex", flexDirection: "column", position: "absolute", top: 0, left: 0 }}>
@@ -207,6 +211,14 @@ export default function App() {
                     nicheSelector={nicheSelector}
                     hiddenNiches={hiddenNiches}
                     setHiddenNiches={setHiddenNiches}
+                />
+                <VoronoidOverlay
+                    width={lcSize.w}
+                    height={lcSize.h}
+                    left={0}
+                    top={0}
+                    dataPoints={voronoidPoints}
+                    transformRef={lcTransformRef}
                 />
             </div>
         </div>
