@@ -1,5 +1,7 @@
 
-import React, { RefObject, useRef, useState } from 'react';
+import React, { RefObject, useEffect, useRef, useState } from 'react';
+
+const MAX_CELL_RADIUS_UM = 30; // µm
 import { Transform } from '../../utils';
 
 interface Point { x: number; y: number }
@@ -93,7 +95,11 @@ export interface VoronoidOverlayProps {
     transformRef: RefObject<Transform>;
 }
 
-export default function VoronoidOverlay({ width, height, left, top, data, xAccessor, yAccessor, voronoidColorAccessor, transformRef }: VoronoidOverlayProps) {
+const VoronoidOverlay = React.memo(function VoronoidOverlay({ width, height, left, top, data, xAccessor, yAccessor, voronoidColorAccessor, transformRef }: VoronoidOverlayProps) {
+    console.log("rendering VoronoidOverlay");
+    // debugging
+    useEffect(() => {
+    }); 
     const [cells, setCells] = useState<{ cell: VoronoiCell; color: string }[]>([]);
     const [visible, setVisible] = useState(true);
     const svgRef = useRef<SVGSVGElement>(null);
@@ -109,8 +115,8 @@ export default function VoronoidOverlay({ width, height, left, top, data, xAcces
     // --- End scalebar ---
 
     const svgStyle: React.CSSProperties = left !== undefined && top !== undefined
-        ? { position: 'absolute', top, left, width, height, border: '1px solid black' }
-        : { position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width, height, border: '1px solid black' };
+        ? { position: 'relative', top, left, width, height, border: '1px solid black', zIndex: -999 }
+        : { position: 'relative', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width, height, border: '1px solid black' };
 
     const handleDraw = () => {
         const t = transformRef.current!;
@@ -121,10 +127,11 @@ export default function VoronoidOverlay({ width, height, left, top, data, xAcces
             return sx >= rect.left && sx <= rect.right && sy >= rect.top && sy <= rect.bottom;
         });
         console.log('voronoid capture', captured);
+        const maxCellRadiusPx = (MAX_CELL_RADIUS_UM / 1000) * t.scale;
         const voronoiCells = computeVoronoi(captured.map(d => ({
             x: xAccessor(d) * t.scale + t.x - rect.left,
             y: -yAccessor(d) * t.scale + t.y - rect.top,
-        })));
+        })), maxCellRadiusPx);
         setCells(voronoiCells.map((cell, i) => ({ cell, color: voronoidColorAccessor(captured[i]) })));
         setScaleBarPx(0.05 * t.scale); // 50µm = 0.05mm
         setVisible(false);
@@ -146,7 +153,7 @@ export default function VoronoidOverlay({ width, height, left, top, data, xAcces
                         fill={color}
                         stroke="#333"
                         strokeWidth={1}
-                        opacity={0.3}
+                        opacity={1}
                     />
                 ))}
                 {scaleBarPx !== null && <ScaleBar px={scaleBarPx} />}
@@ -157,4 +164,5 @@ export default function VoronoidOverlay({ width, height, left, top, data, xAcces
             }
         </div>
     );
-}
+});
+export default VoronoidOverlay;

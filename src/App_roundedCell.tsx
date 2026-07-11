@@ -43,10 +43,21 @@ export default function App() {
     const yAccessor = useCallback((d: Record<string, any>) => d.y_slide_mm as number, []);
     const colorAttributeSelector = useCallback((d: Record<string, any>) => d.cell_type as string, []);
     const nicheSelector = useCallback((d: Record<string, any>) => d.cn as string, []);
-    const voronoidColorAccessor = useCallback((d: Record<string, any>) => {
-        if (d['cell_type'] === 'Epithelial') return '#ff0000';
-        else return '#dddddd';
-    }, []);
+    const CN_COLORS: Record<string, string> = {
+        'B.Plasma enriched': '#1565C0',
+        'CD4T enriched': '#9467bd',
+        'CD8T enriched': '#6A3D9A',
+        'Other.T.cells enriched': '#C3A6E0',
+        'Myeloid enriched': '#F4D03F',
+        'Mast enriched': '#ffbb78',
+        'Fibroblast enriched': '#2ca02c',
+        'Endothelial enriched': '#FF6F00',
+        'Enteric.Glial enriched': '#17A2B8',
+        'Others enriched': '#9E9E9E',
+        'Epithelial (core)': '#B71C1C',
+        'Epithelial (mixed)': '#E57373',
+    };
+    const voronoidColorAccessor = useCallback((d: Record<string, any>) => CN_COLORS[d['cn']] ?? '#dddddd', []);
 
     useEffect(() => {
         fetch("/cell_type_colors.csv").then(r => r.text()).then(text => {
@@ -236,7 +247,7 @@ export default function App() {
                 />
                 <VoronoidOverlay
                     width={800}
-                    height={800}
+                    height={600}
                     data={pointsDataSubset}
                     xAccessor={xAccessor}
                     yAccessor={yAccessor}
