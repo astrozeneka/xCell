@@ -1,5 +1,5 @@
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import RoundedScatterCanvas from './components/roundedCell/rounded-scatter-canvas';
 import { OverlyingCanvasV2 } from './components/overlying-canvas-v2';
 import { ColorEncoder, CustomRecordColorEncoder, Transform } from './utils';
@@ -32,6 +32,10 @@ export default function App() {
     const yAccessor = useCallback((d: Record<string, any>) => d.y_slide_mm as number, []);
     const colorAttributeSelector = useCallback((d: Record<string, any>) => d.cell_type as string, []);
     const nicheSelector = useCallback((d: Record<string, any>) => d.niche as string, []);
+    const voronoidColorAccessor = useCallback((d: Record<string, any>) => {
+        if (d['cell_type'] === 'Epithelial') return '#ff0000';
+        else return '#dddddd';
+    }, []);
 
 
     useEffect(() => {
@@ -176,8 +180,6 @@ export default function App() {
         setLcLod(lod);
     }, [lcTransform.scale]);
 
-    const voronoidPoints = useMemo(() => pointsDataSubset.map(d => ({ x: xAccessor(d), y: yAccessor(d), color: '' })), [pointsDataSubset]);
-
     return (
         <div style={{ height: "100vh", width: "100vw", display: "flex", flexDirection: "column", position: "absolute", top: 0, left: 0 }}>
             <div ref={lcRef} style={{ height: "100%", width: "100%", position: "relative" }}>
@@ -213,11 +215,12 @@ export default function App() {
                     setHiddenNiches={setHiddenNiches}
                 />
                 <VoronoidOverlay
-                    width={lcSize.w}
-                    height={lcSize.h}
-                    left={0}
-                    top={0}
-                    dataPoints={voronoidPoints}
+                    width={800}
+                    height={800}
+                    data={pointsDataSubset}
+                    xAccessor={xAccessor}
+                    yAccessor={yAccessor}
+                    voronoidColorAccessor={voronoidColorAccessor}
                     transformRef={lcTransformRef}
                 />
             </div>
