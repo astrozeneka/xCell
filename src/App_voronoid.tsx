@@ -28,21 +28,13 @@ function clipByBisector(poly: Point[], site: Point, other: Point): Point[] {
 
 // --- Public API ---
 
-/**
- * Compute Voronoi cells for the given points, clipped to a bounding box.
- * @param padding  Extra space beyond the point cloud extent — controls how far
- *                 border cells extend before being clipped (larger = wider edges).
- */
-function computeVoronoi(points: Point[], padding = 100): VoronoiCell[] {
-  const xs = points.map(p => p.x), ys = points.map(p => p.y);
-  const bbox: Point[] = [
-    { x: Math.min(...xs) - padding, y: Math.min(...ys) - padding },
-    { x: Math.max(...xs) + padding, y: Math.min(...ys) - padding },
-    { x: Math.max(...xs) + padding, y: Math.max(...ys) + padding },
-    { x: Math.min(...xs) - padding, y: Math.max(...ys) + padding },
-  ];
+function computeVoronoi(points: Point[], maxCellRadius = 80): VoronoiCell[] {
+  const SEG = 8;
   return points.map((site, i) => {
-    let poly = [...bbox];
+    let poly: Point[] = Array.from({ length: SEG }, (_, k) => {
+      const a = (2 * Math.PI * k) / SEG;
+      return { x: site.x + maxCellRadius * Math.cos(a), y: site.y + maxCellRadius * Math.sin(a) };
+    });
     for (let j = 0; j < points.length; j++) {
       if (i !== j) poly = clipByBisector(poly, site, points[j]);
     }
