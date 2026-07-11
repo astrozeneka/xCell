@@ -98,9 +98,19 @@ export default function VoronoidOverlay({ width, height, left, top, data, xAcces
     const [visible, setVisible] = useState(true);
     const svgRef = useRef<SVGSVGElement>(null);
 
+    // --- Scalebar (50µm, data unit is mm) ---
+    const [scaleBarPx, setScaleBarPx] = useState<number | null>(null);
+    const ScaleBar = ({ px }: { px: number }) => (
+        <g transform={`translate(50, ${height - 60})`}>
+            <rect x={0} y={0} width={px} height={25} fill="black" />
+            <text x={px / 2} y={-16} textAnchor="middle" fontSize={50} fill="black" fontFamily="Arial">50µm</text>
+        </g>
+    );
+    // --- End scalebar ---
+
     const svgStyle: React.CSSProperties = left !== undefined && top !== undefined
-        ? { position: 'absolute', top, left, width, height, border: '1px solid black', opacity: 0.3 }
-        : { position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width, height, border: '1px solid black', opacity: 0.3 };
+        ? { position: 'absolute', top, left, width, height, border: '1px solid black' }
+        : { position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width, height, border: '1px solid black' };
 
     const handleDraw = () => {
         const t = transformRef.current!;
@@ -116,11 +126,13 @@ export default function VoronoidOverlay({ width, height, left, top, data, xAcces
             y: -yAccessor(d) * t.scale + t.y - rect.top,
         })));
         setCells(voronoiCells.map((cell, i) => ({ cell, color: voronoidColorAccessor(captured[i]) })));
+        setScaleBarPx(0.05 * t.scale); // 50µm = 0.05mm
         setVisible(false);
     };
 
     const handleClose = () => {
         setCells([]);
+        setScaleBarPx(null);
         setVisible(true);
     };
 
@@ -134,8 +146,10 @@ export default function VoronoidOverlay({ width, height, left, top, data, xAcces
                         fill={color}
                         stroke="#333"
                         strokeWidth={1}
+                        opacity={0.3}
                     />
                 ))}
+                {scaleBarPx !== null && <ScaleBar px={scaleBarPx} />}
             </svg>
             {visible
                 ? <button style={{ position: 'absolute', bottom: 16, right: 16, pointerEvents: 'auto' }} onClick={handleDraw}>Draw Voronoid</button>
