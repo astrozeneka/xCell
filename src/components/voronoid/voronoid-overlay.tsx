@@ -5,7 +5,12 @@ const MAX_CELL_RADIUS_UM = 30; // µm
 import { Transform } from '../../utils';
 
 interface Point { x: number; y: number }
-interface VoronoiCell { site: Point; polygon: Point[] }
+interface VoronoiCell { site: Point; polygon: Point[]; nbrs: number[] }
+
+// Line width config (µm, data unit is mm)
+const LINE_WIDTH_SAME_TYPE_UM = 0.0;
+const LINE_WIDTH_DIFF_TYPE_UM = 4.5;
+const LINE_WIDTH_SINGLE_SIDED_UM = 4.5;
 
 function clipByBisector(poly: Point[], site: Point, other: Point): Point[] {
     const mx = (site.x + other.x) / 2, my = (site.y + other.y) / 2;
@@ -79,7 +84,7 @@ function computeVoronoi(points: Point[], maxCellRadius = 80): VoronoiCell[] {
             return { x: site.x + maxCellRadius * Math.cos(a), y: site.y + maxCellRadius * Math.sin(a) };
         });
         for (const j of nbrs[i]) poly = clipByBisector(poly, site, points[j]);
-        return { site, polygon: poly };
+        return { site, polygon: poly, nbrs: [...nbrs[i]] };
     });
 }
 
@@ -101,6 +106,7 @@ const VoronoidOverlay = React.memo(function VoronoidOverlay({ width, height, lef
     useEffect(() => {
     }); 
     const [cells, setCells] = useState<{ cell: VoronoiCell; color: string }[]>([]);
+    const [drawScale, setDrawScale] = useState(1);
     const [visible, setVisible] = useState(true);
     const svgRef = useRef<SVGSVGElement>(null);
 
@@ -133,6 +139,7 @@ const VoronoidOverlay = React.memo(function VoronoidOverlay({ width, height, lef
             y: -yAccessor(d) * t.scale + t.y - rect.top,
         })), maxCellRadiusPx);
         setCells(voronoiCells.map((cell, i) => ({ cell, color: voronoidColorAccessor(captured[i]) })));
+        setDrawScale(t.scale);
         setScaleBarPx(0.05 * t.scale); // 50µm = 0.05mm
         setVisible(false);
     };
@@ -147,14 +154,18 @@ const VoronoidOverlay = React.memo(function VoronoidOverlay({ width, height, lef
         <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
             <svg ref={svgRef} style={svgStyle}>
                 {cells.map(({ cell, color }, i) => (
-                    <polygon
-                        key={i}
-                        points={cell.polygon.map((p: Point) => `${p.x},${p.y}`).join(' ')}
-                        fill={color}
-                        stroke="#333"
-                        strokeWidth={1}
-                        opacity={1}
-                    />
+                    <g key={i}>
+                        <polygon points={cell.polygon.map((p: Point) => `${p.x},${p.y}`).join(' ')} fill={color} stroke="none" opacity={1} />
+                        {cell.polygon.map((p, k) => {
+                            const q = cell.polygon[(k + 1) % cell.polygon.length];
+                            const mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2;
+                            const d2 = (a: Point, b: Point) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
+                            const m: Point = { x: mx, y: my };
+                            const nbrIdx = cell.nbrs.find(j => Math.abs(d2(m, cell.site) - d2(m, cells[j].cell.site)) < 0.1);
+                            const widthUm = nbrIdx === undefined ? LINE_WIDTH_SINGLE_SIDED_UM : color !== cells[nbrIdx].color ? LINE_WIDTH_DIFF_TYPE_UM : LINE_WIDTH_SAME_TYPE_UM;
+                            return <line key={k} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke="#333" strokeWidth={(widthUm / 1000) * drawScale} />;
+                        })}
+                    </g>
                 ))}
                 {scaleBarPx !== null && <ScaleBar px={scaleBarPx} />}
             </svg>

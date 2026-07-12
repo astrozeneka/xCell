@@ -16,7 +16,8 @@ export default function App() {
     const lcTransformRef = useRef<Transform>(lcTransform);
     lcTransformRef.current = lcTransform;
     const [lcLod, setLcLod] = useState(16);
-    const lcCellRadius = 0.004;
+    // const lcCellRadius = 0.004;
+    const lcCellRadius = 0.008;
 
     const [pointsData, setPointsData] = useState<Record<string, any>[]>([]);
     const [lcSubset, setLcSubset] = useState<string | null>(null);
@@ -54,10 +55,14 @@ export default function App() {
         'Endothelial enriched': '#FF6F00',
         'Enteric.Glial enriched': '#17A2B8',
         'Others enriched': '#9E9E9E',
-        'Epithelial (core)': '#B71C1C',
-        'Epithelial (mixed)': '#E57373',
+        'Epithelial (core)': '#B71C1C00',
+        'Epithelial (mixed)': '#E5737300',
+
+        // For the compartment
+        'Tumor': '#ff000000',
+        'Stroma': '#ffff0000',
     };
-    const voronoidColorAccessor = useCallback((d: Record<string, any>) => CN_COLORS[d['cn']] ?? '#dddddd', []);
+    const voronoidColorAccessor = useCallback((d: Record<string, any>) => CN_COLORS[d['compartment']] ?? '#dddddd', []);
 
     useEffect(() => {
         fetch("/cell_type_colors.csv").then(r => r.text()).then(text => {
@@ -247,7 +252,7 @@ export default function App() {
                 />
                 <VoronoidOverlay
                     width={800}
-                    height={600}
+                    height={500}
                     data={pointsDataSubset}
                     xAccessor={xAccessor}
                     yAccessor={yAccessor}
